@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C# Fundamentals - Topic by Topic</title>
+<link rel="stylesheet" href="assets/guide.css">
+<style>
+:root{--accent:#7c3aed;--accent-soft:#ece4fd}
+body.dark{--accent:#a78bfa;--accent-soft:#251a45}
+.hero{background:linear-gradient(135deg,#2a1a73,#7c3aed 55%,#0b7ad1)}
+</style>
+</head>
+<body>
+
+<aside id="sidebar">
+  <div class="brand"><h1>C# Fundamentals</h1><small>Types &rarr; OOP &rarr; Delegates &amp; LINQ &rarr; Errors &amp; memory &rarr; Async &rarr; Design &rarr; Advanced</small></div>
+  <div class="search"><input id="search" type="search" placeholder="Search concepts ( press / )" autocomplete="off"><div id="search-results"></div></div>
+  <nav id="nav"></nav>
+</aside>
+
+<div id="main">
+  <div id="topbar">
+    <button id="menu-btn" type="button">Menu</button>
+    <div class="prog"><i id="progress"></i></div>
+    <button id="expand-all" type="button">Expand all</button>
+    <button id="collapse-all" type="button">Collapse all</button>
+    <button id="theme-btn" type="button">Dark / Light</button>
+  </div>
+
+  <main id="content">
+
+  <div class="hero" id="top">
+    <h1>C# Fundamentals &ndash; Topic by Topic</h1>
+    <p>A concept-by-concept checklist for C# interviews. Every topic is a collapsible entry with a short, accurate explanation, and the important ones carry a code sample. Use <b>Expand all</b> for revision, or search for one concept.</p>
+    <div class="chips"><span>Types &middot; Stack/Heap</span><span>Strings &middot; Collections</span><span>OOP &middot; Interfaces</span><span>Delegates &middot; LINQ</span><span>GC &middot; IDisposable</span><span>async/await &middot; Threads</span><span>SOLID &middot; Patterns</span><span>Reflection &middot; Span</span></div>
+  </div>
+
+  <section class="topic" id="how-to-use" data-nav="How to use this page" data-group="Start here">
+    <h2>How to use this page</h2>
+    <div class="grid3">
+      <div class="card"><h4>1. Read in order once</h4><p>The seven parts follow the order of your topic list. Skim the one-line answers first, then open the code.</p></div>
+      <div class="card"><h4>2. Say it aloud</h4><p>For each entry, explain it in 30 seconds without looking, then expand to check what you missed.</p></div>
+      <div class="card"><h4>3. Go deeper when needed</h4><p>This page is the quick map. For long-form lessons, labs and quizzes use the <a href="CSharp-Concepts-Guide.html">C# Concepts</a> guide. Press <span class="kbd">/</span> to search.</p></div>
+    </div>
+  </section>
+
+  <div class="part-title">Part 1 &mdash; Types, strings and collections</div>
+
+  <section class="topic" id="types" data-nav="Types, memory and conversions" data-group="1 · Types & collections" data-level="b">
+    <h2>Types, memory and conversions <span class="badge b">Basic</span></h2>
+
+    <details class="qa"><summary>Value Types vs Reference Types</summary><div class="dbody">
+      <p><b>Value types</b> (<code>int</code>, <code>bool</code>, <code>double</code>, <code>struct</code>, <code>enum</code>) hold their data directly and are copied on assignment. <b>Reference types</b> (<code>class</code>, <code>string</code>, arrays, delegates, <code>object</code>) hold a reference to an object on the heap; assignment copies the reference, so two variables can point to the same object.</p>
+      <pre data-lang="csharp" data-file="ValueVsReference.cs">int a = 1; int b = a; b = 2;                 // a is still 1 (copy)
+var p1 = new Person { Name = "Ann" };
+var p2 = p1; p2.Name = "Bob";                // p1.Name is now "Bob" (same object)
+
+class Person { public string Name { get; set; } = ""; }</pre>
+    </div></details>
+
+    <details class="qa"><summary>Stack vs Heap</summary><div class="dbody">
+      <p>The <b>stack</b> stores method frames, parameters and local value types; it is fast, LIFO and freed automatically when a method returns. The <b>heap</b> stores objects created with <code>new</code> (class instances, arrays, boxed values) and is cleaned by the garbage collector. A value type inside a class lives on the heap with its owner; "value types live on the stack" is a simplification.</p>
+    </div></details>
+
+    <details class="qa"><summary>Variables and Data Types</summary><div class="dbody">
+      <p>C# is statically typed: every variable has a compile-time type. Use the smallest type that fits, and <code>decimal</code> for money.</p>
+      <div class="tblwrap"><table><tr><th>Group</th><th>Types</th><th>Notes</th></tr>
+        <tr><td>Integers</td><td><code>byte short int long</code> (+ unsigned)</td><td><code>int</code> is the default; overflow is unchecked unless <code>checked</code></td></tr>
+        <tr><td>Floating point</td><td><code>float double decimal</code></td><td><code>decimal</code> is exact base-10, ideal for currency</td></tr>
+        <tr><td>Text</td><td><code>char string</code></td><td><code>string</code> is an immutable reference type</td></tr>
+        <tr><td>Logic</td><td><code>bool</code></td><td>No implicit int-to-bool conversion</td></tr></table></div>
+    </div></details>
+
+    <details class="qa"><summary>Boxing and Unboxing</summary><div class="dbody">
+      <p><b>Boxing</b> wraps a value type in a heap object (<code>object</code> or interface). <b>Unboxing</b> casts it back and needs the exact original type. Both allocate or copy, so avoid them in hot paths; generics (<code>List&lt;int&gt;</code>) remove the need.</p>
+      <pre data-lang="csharp" data-file="Boxing.cs">int i = 42;
+object o = i;            // boxing: allocation + copy
+int j = (int)o;          // unboxing: OK
+// long l = (long)o;     // InvalidCastException: boxed type is int</pre>
+    </div></details>
+
+    <details class="qa"><summary>var, dynamic, object</summary><div class="dbody">
+      <p><code>var</code> is compile-time inference; the type is fixed and fully checked. <code>object</code> is the base of all types; you must cast to use members. <code>dynamic</code> defers member binding to runtime, so errors appear only when the code runs.</p>
+      <pre data-lang="csharp" data-file="VarDynamic.cs">var n = 10;                 // int, decided by the compiler
+object o = "text";          // need a cast: ((string)o).Length
+dynamic d = "text";         // d.Length resolved at runtime
+d = 5; // d.Length would now throw RuntimeBinderException</pre>
+    </div></details>
+
+    <details class="qa"><summary>Nullable Types</summary><div class="dbody">
+      <p><code>T?</code> on a value type is <code>Nullable&lt;T&gt;</code>, which adds <code>HasValue</code> and <code>Value</code>. Use <code>??</code> for defaults and <code>?.</code> for safe access.</p>
+      <pre data-lang="csharp" data-file="Nullable.cs">int? age = null;
+int years = age ?? 0;                 // null-coalescing
+if (age.HasValue) Console.WriteLine(age.Value);
+string? name = null; int? len = name?.Length;   // null-conditional</pre>
+    </div></details>
+
+    <details class="qa"><summary>Strings and String Immutability</summary><div class="dbody">
+      <p>A <code>string</code> never changes after creation; every "modification" (<code>+</code>, <code>Replace</code>, <code>ToUpper</code>) returns a new string. Immutability makes strings thread-safe, hashable and safe as dictionary keys, and enables interning of literals.</p>
+      <pre data-lang="csharp" data-file="Strings.cs">string s = "abc";
+s.ToUpper();                    // result discarded: s is still "abc"
+s = s.ToUpper();                // assign to keep it
+string name = "Ann"; int n = 3;
+string msg = $"{name} has {n} items";   // interpolation
+bool same = string.Equals("a", "A", StringComparison.OrdinalIgnoreCase);</pre>
+    </div></details>
+
+    <details class="qa"><summary>StringBuilder</summary><div class="dbody">
+      <p>A mutable buffer for building text in loops. Appending to a <code>string</code> repeatedly creates a new string each time (O(n&sup2;) copying); <code>StringBuilder</code> appends in place and you call <code>ToString()</code> once.</p>
+      <pre data-lang="csharp" data-file="StringBuilder.cs">var sb = new StringBuilder();
+for (int i = 0; i &lt; 1000; i++) sb.Append(i).Append(',');
+string result = sb.ToString();</pre>
+    </div></details>
+
+    <details class="qa"><summary>Operators</summary><div class="dbody">
+      <p>Arithmetic (<code>+ - * / %</code>), comparison (<code>== != &lt; &gt;</code>), logical (<code>&amp;&amp; || !</code> short-circuit; <code>&amp; |</code> do not), bitwise (<code>&amp; | ^ ~ &lt;&lt; &gt;&gt;</code>), assignment (<code>+= ??=</code>), <code>?:</code> ternary, <code>??</code>, <code>?.</code>, <code>is</code>, <code>as</code>, <code>typeof</code>, <code>nameof</code>. Integer division truncates (<code>7 / 2 == 3</code>).</p>
+    </div></details>
+
+    <details class="qa"><summary>Control Statements</summary><div class="dbody">
+      <p><code>if/else</code>, <code>switch</code> (statement and expression with patterns), loops <code>for</code>, <code>foreach</code>, <code>while</code>, <code>do-while</code>, and jumps <code>break</code>, <code>continue</code>, <code>return</code>, <code>goto</code>.</p>
+      <pre data-lang="csharp" data-file="Control.cs">string size = qty switch { &lt; 10 =&gt; "small", &lt; 100 =&gt; "medium", _ =&gt; "large" };
+foreach (var item in items) { if (item.Skip) continue; Process(item); }</pre>
+    </div></details>
+
+    <details class="qa"><summary>Arrays</summary><div class="dbody">
+      <p>Fixed-size, zero-based, contiguous reference types (even for <code>int[]</code>). Index access is O(1), bounds-checked. Also jagged (<code>int[][]</code>) and rectangular (<code>int[,]</code>) forms. Use <code>List&lt;T&gt;</code> when the size changes.</p>
+      <pre data-lang="csharp" data-file="Arrays.cs">int[] a = new int[3] { 1, 2, 3 };
+int[] b = [4, 5, 6];                  // C# 12 collection expression
+var last = a[^1];                     // index from end
+var slice = a[1..];                   // range: { 2, 3 }</pre>
+    </div></details>
+
+    <details class="qa"><summary>Collections</summary><div class="dbody">
+      <p>Prefer generic collections in <code>System.Collections.Generic</code>; the old non-generic ones (<code>ArrayList</code>, <code>Hashtable</code>) box values and are not type safe.</p>
+      <div class="tblwrap"><table><tr><th>Type</th><th>Use when</th><th>Lookup / add</th></tr>
+        <tr><td><code>List&lt;T&gt;</code></td><td>Ordered, indexable, growable</td><td>O(1) index, O(1) amortised add</td></tr>
+        <tr><td><code>Dictionary&lt;K,V&gt;</code></td><td>Fast key lookup</td><td>~O(1)</td></tr>
+        <tr><td><code>HashSet&lt;T&gt;</code></td><td>Unique items, set maths</td><td>~O(1)</td></tr>
+        <tr><td><code>Queue&lt;T&gt;</code></td><td>FIFO</td><td>O(1)</td></tr>
+        <tr><td><code>Stack&lt;T&gt;</code></td><td>LIFO</td><td>O(1)</td></tr></table></div>
+    </div></details>
+
+    <details class="qa"><summary>List&lt;T&gt;</summary><div class="dbody">
+      <p>A resizable array. Adding at the end is amortised O(1); inserting or removing in the middle is O(n). Set <code>Capacity</code> up front if you know the size.</p>
+      <pre data-lang="csharp" data-file="List.cs">var names = new List&lt;string&gt; { "Ann", "Bob" };
+names.Add("Cy"); names.Remove("Bob");
+bool has = names.Contains("Ann");     // O(n)
+names.Sort(); var found = names.Find(n =&gt; n.StartsWith("C"));</pre>
+    </div></details>
+
+    <details class="qa"><summary>Dictionary&lt;TKey,TValue&gt;</summary><div class="dbody">
+      <p>A hash table of unique keys. Keys need correct <code>Equals</code>/<code>GetHashCode</code>. Use <code>TryGetValue</code> to avoid a double lookup and a <code>KeyNotFoundException</code>.</p>
+      <pre data-lang="csharp" data-file="Dictionary.cs">var stock = new Dictionary&lt;string, int&gt; { ["apple"] = 5 };
+if (stock.TryGetValue("apple", out var qty)) Console.WriteLine(qty);
+stock["pear"] = 2;                    // add or overwrite
+stock.TryAdd("apple", 9);             // false: key exists</pre>
+    </div></details>
+
+    <details class="qa"><summary>HashSet&lt;T&gt;</summary><div class="dbody">
+      <p>An unordered collection of unique items with ~O(1) <code>Add</code> and <code>Contains</code>, plus set operations (<code>UnionWith</code>, <code>IntersectWith</code>, <code>ExceptWith</code>). <code>Add</code> returns <code>false</code> for a duplicate.</p>
+      <pre data-lang="csharp" data-file="HashSet.cs">var seen = new HashSet&lt;int&gt;();
+foreach (var x in data) if (!seen.Add(x)) Console.WriteLine($"duplicate {x}");</pre>
+    </div></details>
+
+    <details class="qa"><summary>Queue&lt;T&gt; / Stack&lt;T&gt;</summary><div class="dbody">
+      <p><code>Queue&lt;T&gt;</code> is first-in-first-out (<code>Enqueue</code>, <code>Dequeue</code>, <code>Peek</code>), good for work items and BFS. <code>Stack&lt;T&gt;</code> is last-in-first-out (<code>Push</code>, <code>Pop</code>, <code>Peek</code>), good for undo and DFS. For multiple threads use <code>ConcurrentQueue</code> / <code>ConcurrentStack</code>.</p>
+    </div></details>
+
+    <details class="qa"><summary>Generics</summary><div class="dbody">
+      <p>Type parameters give type safety and reuse without boxing or casts. The runtime creates specialised code for value types, so <code>List&lt;int&gt;</code> stores ints directly.</p>
+      <pre data-lang="csharp" data-file="Generics.cs">public class Repository&lt;T&gt; where T : class, new()
+{
+    private readonly List&lt;T&gt; _items = new();
+    public void Add(T item) =&gt; _items.Add(item);
+    public T Create() =&gt; new T();
+}
+static T Max&lt;T&gt;(T a, T b) where T : IComparable&lt;T&gt; =&gt; a.CompareTo(b) &gt;= 0 ? a : b;</pre>
+    </div></details>
+  </section>
+
+  <div class="part-title">Part 2 &mdash; Object-oriented programming</div>
+
+  <section class="topic" id="oop-core" data-nav="Classes, objects and the four pillars" data-group="2 · OOP" data-level="b">
+    <h2>Classes, objects and the four pillars <span class="badge b">Basic</span></h2>
+
+    <details class="qa"><summary>Classes and Objects</summary><div class="dbody">
+      <p>A <b>class</b> is a blueprint (fields, properties, methods, events); an <b>object</b> is an instance created with <code>new</code>. Classes are reference types.</p>
+      <pre data-lang="csharp" data-file="Account.cs">public class Account
+{
+    public decimal Balance { get; private set; }
+    public void Deposit(decimal amount)
+    {
+        if (amount &lt;= 0) throw new ArgumentOutOfRangeException(nameof(amount));
+        Balance += amount;
+    }
+}</pre>
+    </div></details>
+
+    <details class="qa"><summary>Constructors</summary><div class="dbody">
+      <p>Run when an object is created. Support overloading, chaining (<code>: this(...)</code>, <code>: base(...)</code>), and primary constructors (C# 12). A static constructor runs once per type before first use. If you declare no constructor, a parameterless one is generated.</p>
+      <pre data-lang="csharp" data-file="Ctor.cs">public class Product(string name, decimal price)    // primary constructor
+{
+    public string Name { get; } = name;
+    public decimal Price { get; } = price;
+}</pre>
+    </div></details>
+
+    <details class="qa"><summary>Static Classes / Members</summary><div class="dbody">
+      <p>Static members belong to the type, not an instance. A <code>static class</code> cannot be instantiated or inherited and holds only static members (helpers, extension methods). Shared mutable static state is a thread-safety and testability risk.</p>
+    </div></details>
+
+    <details class="qa"><summary>Access Modifiers</summary><div class="dbody">
+      <div class="tblwrap"><table><tr><th>Modifier</th><th>Visible to</th></tr>
+        <tr><td><code>public</code></td><td>Anyone</td></tr>
+        <tr><td><code>private</code></td><td>Same class only (default for members)</td></tr>
+        <tr><td><code>protected</code></td><td>Same class and derived classes</td></tr>
+        <tr><td><code>internal</code></td><td>Same assembly (default for types)</td></tr>
+        <tr><td><code>protected internal</code></td><td>Same assembly or derived classes</td></tr>
+        <tr><td><code>private protected</code></td><td>Derived classes within the same assembly</td></tr>
+        <tr><td><code>file</code></td><td>Same source file (C# 11)</td></tr></table></div>
+    </div></details>
+
+    <details class="qa"><summary>Encapsulation</summary><div class="dbody">
+      <p>Hide internal state and expose a controlled surface (private fields, public methods and properties) so invariants are enforced in one place. Example: <code>Balance</code> above can only change through <code>Deposit</code>.</p>
+    </div></details>
+
+    <details class="qa"><summary>Inheritance</summary><div class="dbody">
+      <p>A class derives from one base class (single inheritance) and inherits its members; it can implement many interfaces. Use <code>base(...)</code> to call the parent constructor. Prefer composition over inheritance unless there is a genuine "is-a" relationship.</p>
+      <pre data-lang="csharp" data-file="Inheritance.cs">public class Animal { public string Name { get; init; } = ""; public virtual string Speak() =&gt; "..."; }
+public class Dog : Animal { public override string Speak() =&gt; "Woof"; }</pre>
+    </div></details>
+
+    <details class="qa"><summary>Polymorphism</summary><div class="dbody">
+      <p>One interface, many behaviours. <b>Runtime (subtype) polymorphism</b> calls the overridden method of the actual object via a base reference. <b>Compile-time polymorphism</b> is overloading and generics.</p>
+      <pre data-lang="csharp" data-file="Poly.cs">Animal a = new Dog();
+Console.WriteLine(a.Speak());         // "Woof": decided at runtime</pre>
+    </div></details>
+
+    <details class="qa"><summary>Abstraction</summary><div class="dbody">
+      <p>Expose what something does, hide how. Achieved with abstract classes and interfaces so callers depend on a contract, not an implementation.</p>
+    </div></details>
+
+    <details class="qa"><summary>Interfaces</summary><div class="dbody">
+      <p>A contract of members with no state. A class can implement many. Since C# 8 interfaces may have default implementations, and C# 11 allows static abstract members. Interfaces are the foundation of dependency injection and mocking.</p>
+      <pre data-lang="csharp" data-file="Interface.cs">public interface IPaymentGateway { Task&lt;bool&gt; ChargeAsync(decimal amount); }
+public class StripeGateway : IPaymentGateway { public Task&lt;bool&gt; ChargeAsync(decimal a) =&gt; Task.FromResult(true); }</pre>
+    </div></details>
+
+    <details class="qa"><summary>Abstract Classes</summary><div class="dbody">
+      <p>Cannot be instantiated; may hold state, constructors, implemented members and <code>abstract</code> members that derived classes must implement. Choose an abstract class for shared code in a family of types, an interface for a capability.</p>
+      <div class="tblwrap"><table><tr><th></th><th>Interface</th><th>Abstract class</th></tr>
+        <tr><td>Multiple inheritance</td><td>Yes</td><td>No</td></tr>
+        <tr><td>State (fields)</td><td>No</td><td>Yes</td></tr>
+        <tr><td>Constructor</td><td>No</td><td>Yes</td></tr></table></div>
+    </div></details>
+
+    <details class="qa"><summary>Method Overloading</summary><div class="dbody">
+      <p>Same name, different parameter lists (count, types, order) in the same scope, resolved at compile time. Return type alone cannot distinguish overloads.</p>
+      <pre data-lang="csharp" data-file="Overload.cs">int Add(int a, int b) =&gt; a + b;
+double Add(double a, double b) =&gt; a + b;
+int Add(int a, int b, int c) =&gt; a + b + c;</pre>
+    </div></details>
+
+    <details class="qa"><summary>Method Overriding</summary><div class="dbody">
+      <p>A derived class replaces a <code>virtual</code> (or <code>abstract</code>) base method with <code>override</code>; the version run depends on the actual object type at runtime. The signature must match.</p>
+    </div></details>
+
+    <details class="qa"><summary>virtual, override, new</summary><div class="dbody">
+      <p><code>virtual</code> allows overriding; <code>override</code> replaces it (runtime dispatch); <code>new</code> <i>hides</i> a base member, so the result depends on the variable's compile-time type.</p>
+      <pre data-lang="csharp" data-file="Hiding.cs">class A { public virtual string Who() =&gt; "A"; public string Name() =&gt; "A"; }
+class B : A { public override string Who() =&gt; "B"; public new string Name() =&gt; "B"; }
+A x = new B();
+x.Who();    // "B" (override)
+x.Name();   // "A" (hidden, not overridden)</pre>
+    </div></details>
+
+    <details class="qa"><summary>ref, out, in</summary><div class="dbody">
+      <p><code>ref</code>: pass by reference, must be initialised, can be read and changed. <code>out</code>: must be assigned by the callee, caller need not initialise. <code>in</code>: pass by reference, read-only (avoids copying large structs).</p>
+      <pre data-lang="csharp" data-file="RefOut.cs">void Swap(ref int a, ref int b) { (a, b) = (b, a); }
+bool ok = int.TryParse("42", out int value);
+double Length(in Vector3 v) =&gt; Math.Sqrt(v.X * v.X + v.Y * v.Y + v.Z * v.Z);</pre>
+    </div></details>
+
+    <details class="qa"><summary>const vs readonly</summary><div class="dbody">
+      <p><code>const</code> is a compile-time constant, implicitly static, baked into callers (changing it needs recompiling dependants). <code>readonly</code> is set at declaration or in a constructor and can hold runtime values.</p>
+      <pre data-lang="csharp" data-file="ConstReadonly.cs">public const double Pi = 3.14159;                       // compile-time
+public static readonly DateTime Started = DateTime.UtcNow; // runtime
+private readonly ILogger _log;                          // set in ctor</pre>
+    </div></details>
+
+    <details class="qa"><summary>Properties</summary><div class="dbody">
+      <p>Members with <code>get</code>/<code>set</code>/<code>init</code> accessors that look like fields but run code. Auto-properties generate the backing field. <code>init</code> allows setting only during object initialisation; <code>required</code> forces callers to set it.</p>
+      <pre data-lang="csharp" data-file="Props.cs">public string Name { get; init; } = "";
+public decimal Total =&gt; Items.Sum(i =&gt; i.Price);      // computed, read-only
+private int _age;
+public int Age { get =&gt; _age; set =&gt; _age = value &gt;= 0 ? value : throw new ArgumentException("negative"); }</pre>
+    </div></details>
+
+    <details class="qa"><summary>Indexers</summary><div class="dbody">
+      <p>Let an object be accessed with <code>[]</code> like an array: <code>this[int i]</code> or any key type. Used by <code>List</code> and <code>Dictionary</code>.</p>
+      <pre data-lang="csharp" data-file="Indexer.cs">public class Playlist
+{
+    private readonly List&lt;string&gt; _songs = new();
+    public string this[int i] { get =&gt; _songs[i]; set =&gt; _songs[i] = value; }
+}</pre>
+    </div></details>
+
+    <details class="qa"><summary>Enums</summary><div class="dbody">
+      <p>Named integral constants (<code>int</code> by default). Add <code>[Flags]</code> with power-of-two values for combinable options. Validate untrusted input with <code>Enum.IsDefined</code> since any integer can be cast to an enum.</p>
+      <pre data-lang="csharp" data-file="Enum.cs">[Flags] enum Permission { None = 0, Read = 1, Write = 2, Delete = 4 }
+var p = Permission.Read | Permission.Write;
+bool canWrite = p.HasFlag(Permission.Write);</pre>
+    </div></details>
+
+    <details class="qa"><summary>Structs</summary><div class="dbody">
+      <p>Value types for small, short-lived, immutable data (a point, money). They are copied on assignment and have no inheritance (but can implement interfaces). Prefer <code>readonly struct</code>. A struct over ~16 bytes is usually better as a class.</p>
+    </div></details>
+
+    <details class="qa"><summary>Records</summary><div class="dbody">
+      <p>Concise immutable-friendly types with <b>value-based equality</b>, <code>ToString</code> and non-destructive copying via <code>with</code>. <code>record</code> is a class; <code>record struct</code> is a value type.</p>
+      <pre data-lang="csharp" data-file="Record.cs">public record Person(string First, string Last);
+var a = new Person("Ann", "Lee");
+var b = a with { Last = "Kim" };
+Console.WriteLine(a == new Person("Ann", "Lee"));   // True (value equality)</pre>
+    </div></details>
+
+    <details class="qa"><summary>Sealed Classes</summary><div class="dbody">
+      <p><code>sealed</code> prevents inheritance (or, on an override, further overriding). It documents intent, protects invariants and lets the JIT devirtualise calls, which can be slightly faster.</p>
+    </div></details>
+
+    <details class="qa"><summary>Partial Classes</summary><div class="dbody">
+      <p>One type split across files with <code>partial</code>, merged at compile time. Used for generated code (designers, EF scaffolding, source generators) so your hand-written code is never overwritten.</p>
+    </div></details>
+
+    <details class="qa"><summary>Extension Methods</summary><div class="dbody">
+      <p>Static methods in a static class with a <code>this</code> first parameter, called as if they were instance methods. They add behaviour without modifying or inheriting the type; LINQ is built from them. They cannot access private members.</p>
+      <pre data-lang="csharp" data-file="Extensions.cs">public static class StringExtensions
+{
+    public static bool IsNullOrBlank(this string? s) =&gt; string.IsNullOrWhiteSpace(s);
+}
+bool blank = "  ".IsNullOrBlank();</pre>
+    </div></details>
+  </section>
+
+  <div class="part-title">Part 3 &mdash; Delegates, events and LINQ</div>
+
+  <section class="topic" id="delegates-linq" data-nav="Delegates, events and LINQ" data-group="3 · Delegates & LINQ" data-level="i">
+    <h2>Delegates, events and LINQ <span class="badge i">Mid</span></h2>
+
+    <details class="qa"><summary>Delegates</summary><div class="dbody">
+      <p>A type-safe reference to a method with a given signature. Built-ins: <code>Action</code> (no return), <code>Func&lt;..., TResult&gt;</code>, <code>Predicate&lt;T&gt;</code>. They enable callbacks, strategy-style code and LINQ.</p>
+      <pre data-lang="csharp" data-file="Delegate.cs">delegate int Operation(int a, int b);
+Operation add = (a, b) =&gt; a + b;
+Func&lt;int, int, int&gt; mul = (a, b) =&gt; a * b;
+Action&lt;string&gt; log = Console.WriteLine;
+log($"{add(2, 3)} {mul(2, 3)}");</pre>
+    </div></details>
+
+    <details class="qa"><summary>Multicast Delegates</summary><div class="dbody">
+      <p>A delegate can hold several methods (<code>+=</code> / <code>-=</code>); invoking it calls them in order. The return value is that of the last one; if one throws, the rest do not run unless you iterate <code>GetInvocationList()</code> yourself.</p>
+      <pre data-lang="csharp" data-file="Multicast.cs">Action notify = () =&gt; Console.WriteLine("email");
+notify += () =&gt; Console.WriteLine("sms");
+notify();                      // email, then sms</pre>
+    </div></details>
+
+    <details class="qa"><summary>Events</summary><div class="dbody">
+      <p>A restricted delegate for the publisher/subscriber pattern: outside code can only subscribe/unsubscribe (<code>+=</code>, <code>-=</code>), never invoke or reassign it. Raise with <code>?.Invoke</code>. Unsubscribe to avoid memory leaks.</p>
+      <pre data-lang="csharp" data-file="Events.cs">public class Ticker
+{
+    public event EventHandler&lt;decimal&gt;? PriceChanged;
+    public void Set(decimal p) =&gt; PriceChanged?.Invoke(this, p);
+}
+var t = new Ticker(); t.PriceChanged += (s, p) =&gt; Console.WriteLine(p); t.Set(9.5m);</pre>
+    </div></details>
+
+    <details class="qa"><summary>Events vs Delegates</summary><div class="dbody">
+      <p>An <code>event</code> wraps a delegate field to enforce encapsulation: subscribers cannot call it, clear it with <code>=</code>, or raise it from outside. A plain public delegate field has none of those protections.</p>
+    </div></details>
+
+    <details class="qa"><summary>Lambda Expressions</summary><div class="dbody">
+      <p>Inline anonymous functions: <code>x =&gt; x * 2</code>. They can capture outer variables (closures), so a captured loop or mutable variable can surprise you. Convertible to delegates or, for LINQ providers, expression trees.</p>
+    </div></details>
+
+    <details class="qa"><summary>Anonymous Methods</summary><div class="dbody">
+      <p>The older <code>delegate (int x) { return x * 2; }</code> syntax (C# 2). Lambdas replace it in practice, though anonymous methods allow omitting the parameter list.</p>
+    </div></details>
+
+    <details class="qa"><summary>LINQ</summary><div class="dbody">
+      <p>Language Integrated Query: a uniform way to filter, project, group, join and aggregate any <code>IEnumerable&lt;T&gt;</code> (LINQ to Objects) or <code>IQueryable&lt;T&gt;</code> (translated to SQL by EF Core). Available as method syntax and query syntax.</p>
+    </div></details>
+
+    <details class="qa"><summary>LINQ Select, Where, GroupBy, Join</summary><div class="dbody">
+      <pre data-lang="csharp" data-file="Linq.cs">var adults = people.Where(p =&gt; p.Age &gt;= 18);                 // filter
+var names  = people.Select(p =&gt; p.Name);                      // project
+var byCity = people.GroupBy(p =&gt; p.City)
+                   .Select(g =&gt; new { City = g.Key, Count = g.Count() });
+var joined = orders.Join(customers, o =&gt; o.CustomerId, c =&gt; c.Id,
+                         (o, c) =&gt; new { c.Name, o.Total });
+var top3 = people.OrderByDescending(p =&gt; p.Score).Take(3).ToList();</pre>
+    </div></details>
+
+    <details class="qa"><summary>IEnumerable</summary><div class="dbody">
+      <p>The minimal "can be iterated with <code>foreach</code>" contract (<code>GetEnumerator</code>). In-memory and forward-only, evaluated lazily. LINQ to Objects works on it. Returning <code>IEnumerable&lt;T&gt;</code> hides the concrete collection.</p>
+    </div></details>
+
+    <details class="qa"><summary>IQueryable</summary><div class="dbody">
+      <p>Extends <code>IEnumerable</code> with an expression tree so a provider (EF Core) can translate the query to SQL and run it in the database. Filtering after calling <code>AsEnumerable()</code> or <code>ToList()</code> happens in memory instead.</p>
+      <pre data-lang="csharp" data-file="IQueryable.cs">IQueryable&lt;Product&gt; q = db.Products;               // no SQL yet
+q = q.Where(p =&gt; p.Price &gt; 10).OrderBy(p =&gt; p.Name);
+var list = await q.ToListAsync();                    // SQL runs here</pre>
+    </div></details>
+
+    <details class="qa"><summary>ICollection</summary><div class="dbody">
+      <p>Adds <code>Count</code>, <code>Add</code>, <code>Remove</code>, <code>Contains</code>, <code>Clear</code> to <code>IEnumerable</code>. It is the base of mutable collections.</p>
+    </div></details>
+
+    <details class="qa"><summary>IList</summary><div class="dbody">
+      <p>Adds index access (<code>this[int]</code>), <code>Insert</code> and <code>IndexOf</code> to <code>ICollection</code>. Use <code>IReadOnlyList&lt;T&gt;</code> for read-only parameters and returns.</p>
+      <div class="note"><b>Hierarchy</b><code>IEnumerable&lt;T&gt;</code> &rarr; <code>ICollection&lt;T&gt;</code> &rarr; <code>IList&lt;T&gt;</code>. Accept the narrowest interface you need.</div>
+    </div></details>
+
+    <details class="qa"><summary>Deferred Execution</summary><div class="dbody">
+      <p>Most LINQ operators (<code>Where</code>, <code>Select</code>, <code>OrderBy</code>) only build a pipeline; nothing runs until you enumerate (<code>foreach</code>, <code>ToList</code>). The query runs each time it is enumerated and sees the data as it is <i>then</i>.</p>
+      <pre data-lang="csharp" data-file="Deferred.cs">var nums = new List&lt;int&gt; { 1, 2, 3 };
+var q = nums.Where(n =&gt; n &gt; 1);        // not executed yet
+nums.Add(4);
+Console.WriteLine(string.Join(",", q));   // 2,3,4 (sees the added item)</pre>
+    </div></details>
+
+    <details class="qa"><summary>Immediate Execution</summary><div class="dbody">
+      <p>Operators that return a single value or a materialised collection run at once: <code>ToList</code>, <code>ToArray</code>, <code>ToDictionary</code>, <code>Count</code>, <code>Sum</code>, <code>First</code>, <code>Any</code>. Use them to snapshot results or avoid repeated evaluation.</p>
+    </div></details>
+  </section>
+
+  <div class="part-title">Part 4 &mdash; Exceptions, resources and memory</div>
+
+  <section class="topic" id="errors-memory" data-nav="Exceptions, disposal and memory" data-group="4 · Errors & memory" data-level="i">
+    <h2>Exceptions, disposal and memory <span class="badge i">Mid</span></h2>
+
+    <details class="qa"><summary>Exception Handling</summary><div class="dbody">
+      <p>Use exceptions for unexpected failures, not normal control flow. Catch only what you can handle, from specific to general, and let others propagate. Use filters (<code>catch (X ex) when (...)</code>) and never swallow exceptions silently.</p>
+    </div></details>
+
+    <details class="qa"><summary>Custom Exceptions</summary><div class="dbody">
+      <p>Derive from <code>Exception</code> (not <code>ApplicationException</code>), name it <code>...Exception</code>, and provide the standard constructors plus useful data.</p>
+      <pre data-lang="csharp" data-file="CustomException.cs">public class InsufficientFundsException : Exception
+{
+    public decimal Shortfall { get; }
+    public InsufficientFundsException(decimal shortfall)
+        : base($"Short by {shortfall:C}") =&gt; Shortfall = shortfall;
+}</pre>
+    </div></details>
+
+    <details class="qa"><summary>try-catch-finally</summary><div class="dbody">
+      <p><code>try</code> holds the risky code, <code>catch</code> handles matching exceptions, and <code>finally</code> always runs (cleanup) whether or not an exception occurred or the method returned.</p>
+      <pre data-lang="csharp" data-file="TryCatch.cs">try { var n = int.Parse(input); }
+catch (FormatException ex) when (input.Length &gt; 0) { Log(ex); }
+catch (Exception ex) { Log(ex); throw; }
+finally { Cleanup(); }</pre>
+    </div></details>
+
+    <details class="qa"><summary>throw vs throw ex</summary><div class="dbody">
+      <p><code>throw;</code> rethrows and <b>preserves the original stack trace</b>. <code>throw ex;</code> resets the stack trace to the current line, hiding where the error began. Always use <code>throw;</code> when rethrowing; to wrap, pass the original as <code>innerException</code>.</p>
+    </div></details>
+
+    <details class="qa"><summary>IDisposable</summary><div class="dbody">
+      <p>A contract with <code>Dispose()</code> for releasing unmanaged or scarce resources deterministically (files, sockets, DB connections). Implement it when you own such resources or other <code>IDisposable</code> fields.</p>
+    </div></details>
+
+    <details class="qa"><summary>using Statement</summary><div class="dbody">
+      <p>Guarantees <code>Dispose()</code> is called, even on exceptions (it compiles to <code>try/finally</code>). The <code>using var</code> declaration disposes at the end of the enclosing scope.</p>
+      <pre data-lang="csharp" data-file="Using.cs">using (var conn = new SqlConnection(cs)) { conn.Open(); }
+using var file = File.OpenRead("data.bin");    // disposed at end of scope
+await using var stream = GetAsyncStream();     // IAsyncDisposable</pre>
+    </div></details>
+
+    <details class="qa"><summary>Garbage Collection</summary><div class="dbody">
+      <p>The GC automatically reclaims heap memory for objects no longer reachable from roots. It is <b>generational</b>: Gen 0 (new, short-lived, collected often), Gen 1 (buffer), Gen 2 (long-lived, collected rarely); large objects (&ge; 85 KB) go to the Large Object Heap. A collection pauses or slows the app, so reduce allocations in hot paths.</p>
+    </div></details>
+
+    <details class="qa"><summary>Managed vs Unmanaged Code</summary><div class="dbody">
+      <p><b>Managed</b> code runs under the CLR, which provides GC, type safety and exception handling. <b>Unmanaged</b> code (native C/C++, OS handles, COM) is outside the GC and must be freed explicitly. Wrap unmanaged resources in <code>SafeHandle</code> or a dispose pattern.</p>
+    </div></details>
+
+    <details class="qa"><summary>Finalizers</summary><div class="dbody">
+      <p>A <code>~ClassName()</code> method called by the GC on a non-deterministic thread as a safety net for unmanaged resources if <code>Dispose</code> was forgotten. Finalizable objects survive an extra collection, which is costly, so prefer <code>SafeHandle</code> and always call <code>GC.SuppressFinalize(this)</code> in <code>Dispose</code>.</p>
+    </div></details>
+
+    <details class="qa"><summary>IDisposable / Dispose Pattern</summary><div class="dbody">
+      <p>The full pattern is needed only when a class owns unmanaged resources directly. For managed-only ownership, simply dispose your fields in <code>Dispose()</code> and seal the class.</p>
+      <pre data-lang="csharp" data-file="DisposePattern.cs">public class ResourceHolder : IDisposable
+{
+    private bool _disposed;
+    public void Dispose() { Dispose(true); GC.SuppressFinalize(this); }
+    protected virtual void Dispose(bool disposing)
+    {
+        if (_disposed) return;
+        if (disposing) { /* dispose managed fields */ }
+        /* free unmanaged resources */
+        _disposed = true;
+    }
+    ~ResourceHolder() =&gt; Dispose(false);
+}</pre>
+    </div></details>
+
+    <details class="qa"><summary>Dispose() vs Finalizer</summary><div class="dbody">
+      <p><code>Dispose()</code> is deterministic, called by you (or <code>using</code>), and can release managed and unmanaged resources. A finalizer is non-deterministic, called by the GC, and should free only unmanaged resources as a fallback.</p>
+    </div></details>
+
+    <details class="qa"><summary>Memory Management</summary><div class="dbody">
+      <p>Reduce pressure on the GC: reuse objects and buffers (<code>ArrayPool&lt;T&gt;</code>, <code>ObjectPool</code>), avoid boxing and repeated string concatenation, prefer structs/spans for small temporary data, dispose resources, unsubscribe from events, and avoid holding large objects or static references longer than needed.</p>
+    </div></details>
+  </section>
+
+  <div class="part-title">Part 5 &mdash; Async and concurrency</div>
+
+  <section class="topic" id="async-threads" data-nav="Async, tasks and threading" data-group="5 · Async & concurrency" data-level="a">
+    <h2>Async, tasks and threading <span class="badge a">Advanced</span></h2>
+
+    <details class="qa"><summary>Async/Await</summary><div class="dbody">
+      <p>Lets a method wait for I/O without blocking a thread. The compiler turns an <code>async</code> method into a state machine; at each <code>await</code> on an incomplete task, control returns to the caller and the method resumes later. It improves scalability for I/O-bound work, not CPU-bound work.</p>
+      <pre data-lang="csharp" data-file="Async.cs">public async Task&lt;string&gt; GetTitleAsync(HttpClient http, string url, CancellationToken ct = default)
+{
+    string html = await http.GetStringAsync(url, ct);   // thread is free while waiting
+    return html.Length &gt; 50 ? html[..50] : html;
+}
+// Avoid: .Result / .Wait() (deadlock risk) and async void (except event handlers)</pre>
+    </div></details>
+
+    <details class="qa"><summary>Task / Task&lt;T&gt;</summary><div class="dbody">
+      <p>A <code>Task</code> represents an operation that may complete later; <code>Task&lt;T&gt;</code> also yields a result. Use <code>Task.FromResult</code> for already-known values, <code>Task.Run</code> to offload CPU work, and <code>ValueTask&lt;T&gt;</code> when results are often synchronous.</p>
+    </div></details>
+
+    <details class="qa"><summary>Task.WhenAll</summary><div class="dbody">
+      <p>Starts nothing itself; it awaits many already-started tasks and completes when all finish, so independent calls run concurrently. If several fail, awaiting it throws the first exception; the rest are on the task's <code>Exception.InnerExceptions</code>.</p>
+      <pre data-lang="csharp" data-file="WhenAll.cs">var t1 = GetUserAsync(1); var t2 = GetOrdersAsync(1);   // both started
+await Task.WhenAll(t1, t2);
+var (user, orders) = (t1.Result, t2.Result);              // safe: already completed</pre>
+    </div></details>
+
+    <details class="qa"><summary>Task.WhenAny</summary><div class="dbody">
+      <p>Completes when the first task completes (success or failure). Used for timeouts, redundancy and "first response wins"; remember to cancel or observe the losers.</p>
+      <pre data-lang="csharp" data-file="WhenAny.cs">var work = FetchAsync();
+var done = await Task.WhenAny(work, Task.Delay(TimeSpan.FromSeconds(3)));
+if (done != work) throw new TimeoutException();</pre>
+    </div></details>
+
+    <details class="qa"><summary>Parallel Programming</summary><div class="dbody">
+      <p>Use many cores for <b>CPU-bound</b> work: <code>Parallel.For</code>/<code>ForEach</code>, <code>Parallel.ForEachAsync</code> (with <code>MaxDegreeOfParallelism</code>), and PLINQ (<code>AsParallel()</code>). It only helps when each unit of work is large enough to outweigh scheduling overhead.</p>
+    </div></details>
+
+    <details class="qa"><summary>Multithreading</summary><div class="dbody">
+      <p>Running code on several threads at once. Gains responsiveness and throughput but introduces shared-state hazards (races, deadlocks). Prefer higher-level tools (Tasks, <code>async</code>, channels, concurrent collections) over raw threads.</p>
+    </div></details>
+
+    <details class="qa"><summary>Thread vs Task</summary><div class="dbody">
+      <div class="tblwrap"><table><tr><th></th><th>Thread</th><th>Task</th></tr>
+        <tr><td>Level</td><td>OS thread, low level</td><td>Abstraction over work, scheduled on the thread pool</td></tr>
+        <tr><td>Cost</td><td>~1 MB stack, expensive to create</td><td>Cheap, reuses pool threads</td></tr>
+        <tr><td>Result / errors</td><td>Manual</td><td>Return value, exception propagation, continuations, cancellation</td></tr>
+        <tr><td>Use</td><td>Long-running dedicated work</td><td>Default choice</td></tr></table></div>
+    </div></details>
+
+    <details class="qa"><summary>Thread Safety</summary><div class="dbody">
+      <p>Code is thread-safe if it behaves correctly when called concurrently. Options: immutability, no shared state, locks, atomic operations (<code>Interlocked</code>), or concurrent collections. Most BCL collections are <b>not</b> thread-safe for concurrent writes.</p>
+    </div></details>
+
+    <details class="qa"><summary>Locking</summary><div class="dbody">
+      <p>Mutual exclusion so only one thread runs a critical section: <code>lock</code>/<code>Monitor</code>, <code>SemaphoreSlim</code> (async-friendly), <code>ReaderWriterLockSlim</code>, <code>Mutex</code> (cross-process), <code>Interlocked</code> for single atomic operations. Keep the locked region small.</p>
+    </div></details>
+
+    <details class="qa"><summary>lock</summary><div class="dbody">
+      <p>Syntax over <code>Monitor.Enter/Exit</code> with <code>try/finally</code>. Lock on a private <code>object</code> (or <code>System.Threading.Lock</code> in .NET 9), never on <code>this</code>, a type or a string. You cannot <code>await</code> inside a <code>lock</code>; use <code>SemaphoreSlim</code>.</p>
+      <pre data-lang="csharp" data-file="Lock.cs">private readonly object _gate = new();
+private int _count;
+public void Increment() { lock (_gate) { _count++; } }
+// or lock-free: Interlocked.Increment(ref _count);
+
+private readonly SemaphoreSlim _sem = new(1, 1);
+public async Task DoAsync() { await _sem.WaitAsync(); try { await Task.Delay(10); } finally { _sem.Release(); } }</pre>
+    </div></details>
+
+    <details class="qa"><summary>Deadlocks</summary><div class="dbody">
+      <p>Two or more threads each wait for a lock the other holds, so none proceeds. Avoid by acquiring locks in a consistent order, holding them briefly, using timeouts (<code>Monitor.TryEnter</code>), and never blocking on async code with <code>.Result</code>/<code>.Wait()</code> in a context that has a synchronisation context (UI, classic ASP.NET). Use <code>await</code> or <code>ConfigureAwait(false)</code> in libraries.</p>
+    </div></details>
+
+    <details class="qa"><summary>Race Conditions</summary><div class="dbody">
+      <p>The result depends on timing of unsynchronised access to shared data. <code>counter++</code> is read-modify-write, not atomic, so concurrent increments are lost. Fix with <code>lock</code>, <code>Interlocked</code>, or by removing shared mutable state.</p>
+    </div></details>
+
+    <details class="qa"><summary>Concurrent Collections</summary><div class="dbody">
+      <p><code>System.Collections.Concurrent</code>: <code>ConcurrentDictionary</code>, <code>ConcurrentQueue</code>, <code>ConcurrentStack</code>, <code>ConcurrentBag</code>, <code>BlockingCollection</code>. Individual operations are atomic, but compound check-then-act code still needs <code>GetOrAdd</code>/<code>AddOrUpdate</code>. Also consider <code>System.Threading.Channels</code> for producer/consumer.</p>
+      <pre data-lang="csharp" data-file="Concurrent.cs">var cache = new ConcurrentDictionary&lt;string, int&gt;();
+cache.AddOrUpdate("hits", 1, (key, old) =&gt; old + 1);
+var value = cache.GetOrAdd("x", k =&gt; Compute(k));</pre>
+    </div></details>
+  </section>
+
+  <div class="part-title">Part 6 &mdash; Design principles and patterns</div>
+
+  <section class="topic" id="design" data-nav="DI, SOLID and design patterns" data-group="6 · Design" data-level="i">
+    <h2>DI, SOLID and design patterns <span class="badge i">Mid</span></h2>
+
+    <details class="qa"><summary>Dependency Injection</summary><div class="dbody">
+      <p>A class receives the collaborators it needs (usually through its constructor) instead of creating them. Benefits: loose coupling, easy testing with fakes, and swapping implementations by configuration. A DI container wires and manages lifetimes.</p>
+      <pre data-lang="csharp" data-file="DI.cs">public class OrderService(IOrderRepository repo, ILogger&lt;OrderService&gt; log)
+{
+    public Task&lt;Order?&gt; GetAsync(int id) =&gt; repo.FindAsync(id);
+}
+// Registration: services.AddScoped&lt;IOrderRepository, OrderRepository&gt;();</pre>
+    </div></details>
+
+    <details class="qa"><summary>SOLID Principles</summary><div class="dbody">
+      <div class="tblwrap"><table><tr><th>Letter</th><th>Principle</th><th>Idea</th></tr>
+        <tr><td>S</td><td>Single Responsibility</td><td>A class has one reason to change</td></tr>
+        <tr><td>O</td><td>Open/Closed</td><td>Open for extension, closed for modification</td></tr>
+        <tr><td>L</td><td>Liskov Substitution</td><td>Subtypes must be usable wherever the base type is expected</td></tr>
+        <tr><td>I</td><td>Interface Segregation</td><td>Many small interfaces beat one fat one</td></tr>
+        <tr><td>D</td><td>Dependency Inversion</td><td>Depend on abstractions, not concretions</td></tr></table></div>
+    </div></details>
+
+    <details class="qa"><summary>Dependency Inversion</summary><div class="dbody">
+      <p>High-level policy should not depend on low-level detail; both depend on an abstraction owned by the high-level code. Not the same as dependency <i>injection</i>, which is one technique to supply the implementation.</p>
+      <pre data-lang="csharp" data-file="DIP.cs">public interface INotifier { void Send(string msg); }       // abstraction
+public class SignupService(INotifier notifier)              // depends on abstraction
+{ public void Register() =&gt; notifier.Send("Welcome"); }
+public class EmailNotifier : INotifier { public void Send(string msg) { /* SMTP */ } }</pre>
+    </div></details>
+
+    <details class="qa"><summary>Design Patterns</summary><div class="dbody">
+      <p>Reusable solutions to recurring problems, in three families: <b>creational</b> (Singleton, Factory, Builder), <b>structural</b> (Adapter, Decorator, Facade, Proxy), <b>behavioural</b> (Strategy, Observer, Command, Mediator). Use them when they remove real complexity, not by default.</p>
+    </div></details>
+
+    <details class="qa"><summary>Singleton Pattern</summary><div class="dbody">
+      <p>One shared instance. In modern .NET, register it with the DI container (<code>AddSingleton</code>) rather than a hand-written static; a manual version must be thread-safe (<code>Lazy&lt;T&gt;</code>) and it is hard to test.</p>
+      <pre data-lang="csharp" data-file="Singleton.cs">public sealed class Config
+{
+    private static readonly Lazy&lt;Config&gt; _instance = new(() =&gt; new Config());
+    public static Config Instance =&gt; _instance.Value;     // thread-safe, lazy
+    private Config() { }
+}</pre>
+    </div></details>
+
+    <details class="qa"><summary>Factory Pattern</summary><div class="dbody">
+      <p>Centralises object creation so callers get an abstraction without knowing the concrete class, and creation rules can change in one place.</p>
+      <pre data-lang="csharp" data-file="Factory.cs">public static class PaymentFactory
+{
+    public static IPayment Create(string type) =&gt; type switch
+    {
+        "card"   =&gt; new CardPayment(),
+        "paypal" =&gt; new PayPalPayment(),
+        _ =&gt; throw new ArgumentException($"Unknown {type}")
+    };
+}</pre>
+    </div></details>
+
+    <details class="qa"><summary>Repository Pattern</summary><div class="dbody">
+      <p>An abstraction over data access that looks like an in-memory collection, keeping persistence details out of business logic and enabling tests with fakes. With EF Core, <code>DbContext</code> is already a unit of work and <code>DbSet</code> a repository, so add your own only if it gives real value.</p>
+      <pre data-lang="csharp" data-file="Repository.cs">public interface IRepository&lt;T&gt; where T : class
+{
+    Task&lt;T?&gt; GetByIdAsync(int id);
+    Task AddAsync(T entity);
+    Task&lt;IReadOnlyList&lt;T&gt;&gt; ListAsync();
+}</pre>
+    </div></details>
+
+    <details class="qa"><summary>Clean Code Principles</summary><div class="dbody">
+      <p>Meaningful names, small focused methods, one level of abstraction per function, no magic numbers, DRY (without over-abstracting), KISS, YAGNI, early returns over deep nesting, comments that explain <i>why</i>, and tests as a safety net.</p>
+    </div></details>
+  </section>
+
+  <div class="part-title">Part 7 &mdash; Advanced features and interview comparisons</div>
+
+  <section class="topic" id="advanced" data-nav="Reflection, serialization and modern C#" data-group="7 · Advanced" data-level="a">
+    <h2>Reflection, serialization and modern C# <span class="badge a">Advanced</span></h2>
+
+    <details class="qa"><summary>Reflection</summary><div class="dbody">
+      <p>Inspect and use types, members and assemblies at runtime (<code>typeof</code>, <code>GetType()</code>, <code>GetMethod</code>, <code>Activator.CreateInstance</code>). Powers DI, serializers and ORMs. It is slower than direct calls and not trim/AOT friendly; cache results or use source generators.</p>
+      <pre data-lang="csharp" data-file="Reflection.cs">Type t = typeof(Person);
+object? p = Activator.CreateInstance(t);
+t.GetProperty("Name")!.SetValue(p, "Ann");
+foreach (var prop in t.GetProperties()) Console.WriteLine(prop.Name);</pre>
+    </div></details>
+
+    <details class="qa"><summary>Attributes</summary><div class="dbody">
+      <p>Declarative metadata attached to code (<code>[Obsolete]</code>, <code>[Required]</code>, <code>[HttpGet]</code>), read through reflection or by the compiler. Create your own by deriving from <code>Attribute</code>.</p>
+      <pre data-lang="csharp" data-file="Attribute.cs">[AttributeUsage(AttributeTargets.Property)]
+public class MaxLenAttribute(int max) : Attribute { public int Max { get; } = max; }
+public class User { [MaxLen(20)] public string Name { get; set; } = ""; }</pre>
+    </div></details>
+
+    <details class="qa"><summary>Serialization / Deserialization</summary><div class="dbody">
+      <p>Turning an object into a storable or transmittable format (JSON, XML, binary) and back. Use <code>System.Text.Json</code> (or Newtonsoft.Json); avoid <code>BinaryFormatter</code>, which is insecure and removed.</p>
+    </div></details>
+
+    <details class="qa"><summary>JSON</summary><div class="dbody">
+      <pre data-lang="csharp" data-file="Json.cs">var opts = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, WriteIndented = true };
+string json = JsonSerializer.Serialize(new { Id = 1, Name = "Ann" }, opts);
+var user = JsonSerializer.Deserialize&lt;User&gt;(json, opts);</pre>
+    </div></details>
+
+    <details class="qa"><summary>Regular Expressions</summary><div class="dbody">
+      <p>Pattern matching on text with <code>System.Text.RegularExpressions</code>. Prefer <code>[GeneratedRegex]</code> (source generated) for speed, set a timeout for untrusted input to avoid catastrophic backtracking, and do not parse HTML with regex.</p>
+      <pre data-lang="csharp" data-file="Regex.cs">bool ok = Regex.IsMatch("ann@x.com", @"^[^@\s]+@[^@\s]+\.[^@\s]+$");
+public static partial class Rx { [GeneratedRegex(@"\d{4}-\d{2}-\d{2}")] public static partial Regex IsoDate(); }</pre>
+    </div></details>
+
+    <details class="qa"><summary>File Handling</summary><div class="dbody">
+      <p><code>File</code> and <code>Directory</code> static helpers for simple cases (<code>ReadAllTextAsync</code>, <code>WriteAllLinesAsync</code>), <code>Path.Combine</code> for paths, and streams for large files. Always dispose handles and prefer async I/O.</p>
+      <pre data-lang="csharp" data-file="Files.cs">string text = await File.ReadAllTextAsync("in.txt");
+await File.WriteAllTextAsync(Path.Combine("out", "copy.txt"), text);
+foreach (var line in File.ReadLines("big.log")) { /* lazy, line by line */ }</pre>
+    </div></details>
+
+    <details class="qa"><summary>Streams</summary><div class="dbody">
+      <p>A sequence of bytes you read or write incrementally (<code>FileStream</code>, <code>MemoryStream</code>, <code>NetworkStream</code>); wrap with <code>StreamReader</code>/<code>StreamWriter</code> for text. Streaming keeps memory flat for large data.</p>
+      <pre data-lang="csharp" data-file="Streams.cs">await using var src = File.OpenRead("big.bin");
+await using var dst = File.Create("copy.bin");
+await src.CopyToAsync(dst);</pre>
+    </div></details>
+
+    <details class="qa"><summary>Span / Memory</summary><div class="dbody">
+      <p><code>Span&lt;T&gt;</code> is a stack-only, allocation-free view over contiguous memory (array, string, stack). <code>Memory&lt;T&gt;</code> is the heap-friendly version that can be used across <code>await</code>. They enable slicing without copying.</p>
+      <pre data-lang="csharp" data-file="Span.cs">ReadOnlySpan&lt;char&gt; text = "key=value".AsSpan();
+int i = text.IndexOf('=');
+var key = text[..i]; var val = text[(i + 1)..];     // no new strings allocated</pre>
+    </div></details>
+
+    <details class="qa"><summary>Nullable Reference Types</summary><div class="dbody">
+      <p>Enable with <code>&lt;Nullable&gt;enable&lt;/Nullable&gt;</code>. Reference types are non-null by default and <code>string?</code> means "may be null"; the compiler warns on possible null dereferences. It is a compile-time aid only, with no runtime enforcement. <code>!</code> suppresses a warning, so use it sparingly.</p>
+    </div></details>
+
+    <details class="qa"><summary>Pattern Matching</summary><div class="dbody">
+      <p>Test a value's type and shape and extract data: type, constant, relational, property, positional, list, <code>and</code>/<code>or</code>/<code>not</code> patterns, in <code>is</code> and <code>switch</code>.</p>
+      <pre data-lang="csharp" data-file="Patterns.cs">string Describe(object o) =&gt; o switch
+{
+    int n and &gt; 0       =&gt; "positive int",
+    string { Length: 0 } =&gt; "empty string",
+    Person { Age: &gt;= 18 } p =&gt; $"adult {p.Name}",
+    null                =&gt; "null",
+    _                   =&gt; "other"
+};</pre>
+    </div></details>
+
+    <details class="qa"><summary>Expression Trees</summary><div class="dbody">
+      <p>Code represented as data (<code>Expression&lt;Func&lt;T,bool&gt;&gt;</code>) that a provider can inspect and translate, which is how EF Core turns a lambda into SQL. Compile one with <code>.Compile()</code> to get a delegate.</p>
+      <pre data-lang="csharp" data-file="ExprTree.cs">Expression&lt;Func&lt;int, bool&gt;&gt; isEven = n =&gt; n % 2 == 0;   // data, not code
+Func&lt;int, bool&gt; fn = isEven.Compile();
+Console.WriteLine(fn(4));                              // True</pre>
+    </div></details>
+
+    <details class="qa"><summary>Generics Constraints</summary><div class="dbody">
+      <p><code>where</code> clauses limit type arguments: <code>class</code>, <code>struct</code>, <code>new()</code>, a base class, interfaces, <code>notnull</code>, <code>unmanaged</code>, or another type parameter. They let the generic code call members of the constraint.</p>
+    </div></details>
+
+    <details class="qa"><summary>Covariance / Contravariance</summary><div class="dbody">
+      <p>Variance on generic interfaces and delegates. <b>Covariant</b> (<code>out T</code>): <code>IEnumerable&lt;Dog&gt;</code> is usable as <code>IEnumerable&lt;Animal&gt;</code> (producers). <b>Contravariant</b> (<code>in T</code>): <code>Action&lt;Animal&gt;</code> is usable as <code>Action&lt;Dog&gt;</code> (consumers). <code>List&lt;T&gt;</code> is invariant because it both reads and writes.</p>
+      <pre data-lang="csharp" data-file="Variance.cs">IEnumerable&lt;Dog&gt; dogs = new List&lt;Dog&gt;();
+IEnumerable&lt;Animal&gt; animals = dogs;               // covariance OK
+Action&lt;Animal&gt; feed = a =&gt; Console.WriteLine(a);
+Action&lt;Dog&gt; feedDog = feed;                       // contravariance OK</pre>
+    </div></details>
+
+    <details class="qa"><summary>Shallow Copy vs Deep Copy</summary><div class="dbody">
+      <p>A <b>shallow copy</b> (<code>MemberwiseClone</code>, <code>with</code> on a record) copies fields, so nested reference objects are shared. A <b>deep copy</b> duplicates the whole object graph. Deep copy by copy constructors, serialization round-trip, or hand-written clone methods; or avoid the problem with immutable types.</p>
+    </div></details>
+
+    <details class="qa"><summary>Equals() vs ==</summary><div class="dbody">
+      <p>For reference types <code>==</code> defaults to reference equality unless overloaded (<code>string</code> and records overload it for value equality). <code>Equals()</code> is virtual, so it follows the runtime type's override. For value types both compare values. If you override <code>Equals</code>, override <code>GetHashCode</code> too.</p>
+    </div></details>
+
+    <details class="qa"><summary>GetHashCode()</summary><div class="dbody">
+      <p>Returns an int used by hash tables to pick a bucket. Equal objects <b>must</b> return equal hash codes; unequal ones may collide. Base it on immutable fields, and use <code>HashCode.Combine</code>.</p>
+      <pre data-lang="csharp" data-file="Hash.cs">public override bool Equals(object? o) =&gt; o is Sku s &amp;&amp; s.Code == Code;
+public override int GetHashCode() =&gt; HashCode.Combine(Code);</pre>
+    </div></details>
+
+    <details class="qa"><summary>ReferenceEquals()</summary><div class="dbody">
+      <p><code>object.ReferenceEquals(a, b)</code> is true only if both variables point to the very same object, regardless of overloads. Use it to bypass a custom <code>==</code> (for example in a null check inside the operator itself).</p>
+    </div></details>
+
+    <details class="qa"><summary>is vs as</summary><div class="dbody">
+      <p><code>is</code> tests type (and can bind a variable with a pattern). <code>as</code> tries a cast and returns <code>null</code> on failure instead of throwing, but only works for reference or nullable types. A direct cast <code>(T)x</code> throws <code>InvalidCastException</code>.</p>
+      <pre data-lang="csharp" data-file="IsAs.cs">object o = "hi";
+if (o is string s) Console.WriteLine(s.Length);     // test + cast
+string? t = o as string;                             // null if not a string</pre>
+    </div></details>
+
+    <details class="qa"><summary>String vs StringBuilder</summary><div class="dbody">
+      <p><code>string</code> is immutable and ideal for small, fixed text and as keys. <code>StringBuilder</code> is mutable and best for many appends or building text in loops. For a handful of concatenations the compiler already optimises, so do not over-use it.</p>
+    </div></details>
+
+    <details class="qa"><summary>Immutable Objects</summary><div class="dbody">
+      <p>State cannot change after construction (<code>readonly</code> fields, <code>init</code> properties, records, <code>ImmutableList</code>). They are inherently thread-safe, safe to share and cache, and easy to reason about; "changes" create copies.</p>
+    </div></details>
+
+    <details class="qa"><summary>C# Version Features</summary><div class="dbody">
+      <div class="tblwrap"><table><tr><th>Version</th><th>Notable features</th></tr>
+        <tr><td>C# 5</td><td><code>async</code>/<code>await</code></td></tr>
+        <tr><td>C# 6</td><td>String interpolation, <code>?.</code>, <code>nameof</code>, expression-bodied members</td></tr>
+        <tr><td>C# 7</td><td>Tuples, <code>out var</code>, pattern matching, local functions</td></tr>
+        <tr><td>C# 8</td><td>Nullable reference types, switch expressions, ranges/indices, async streams</td></tr>
+        <tr><td>C# 9</td><td>Records, <code>init</code>, top-level statements</td></tr>
+        <tr><td>C# 10</td><td>File-scoped namespaces, global usings, record structs</td></tr>
+        <tr><td>C# 11</td><td>Raw string literals, <code>required</code>, list patterns</td></tr>
+        <tr><td>C# 12</td><td>Primary constructors, collection expressions</td></tr>
+        <tr><td>C# 13 / 14</td><td><code>params</code> collections, new <code>Lock</code> type; further field/extension improvements</td></tr></table></div>
+    </div></details>
+
+    <details class="qa"><summary>Unit Testing</summary><div class="dbody">
+      <p>Fast, isolated tests of one unit with Arrange-Act-Assert. Use xUnit/NUnit/MSTest, keep tests deterministic and independent, and test behaviour, not implementation. DI and interfaces make code testable.</p>
+      <pre data-lang="csharp" data-file="Tests.cs">public class CalculatorTests
+{
+    [Theory]
+    [InlineData(2, 3, 5)]
+    [InlineData(-1, 1, 0)]
+    public void Add_ReturnsSum(int a, int b, int expected) =&gt; Assert.Equal(expected, new Calculator().Add(a, b));
+}</pre>
+    </div></details>
+
+    <details class="qa"><summary>Mocking</summary><div class="dbody">
+      <p>Replace a dependency with a controlled fake (Moq, NSubstitute, FakeItEasy) to isolate the unit and verify interactions. Mock your own abstractions at boundaries; do not mock types you do not own or simple value objects.</p>
+      <pre data-lang="csharp" data-file="Mock.cs">var repo = new Mock&lt;IOrderRepository&gt;();
+repo.Setup(r =&gt; r.FindAsync(1)).ReturnsAsync(new Order { Id = 1 });
+var svc = new OrderService(repo.Object, NullLogger&lt;OrderService&gt;.Instance);
+repo.Verify(r =&gt; r.FindAsync(1), Times.Once);</pre>
+    </div></details>
+
+    <details class="qa"><summary>Performance Optimization</summary><div class="dbody">
+      <p><b>Measure first</b> (BenchmarkDotNet, profilers), then fix the real hotspot. Common wins: fewer allocations (<code>Span</code>, pooling, avoid boxing and LINQ in hot loops), the right data structure, async I/O, caching, batching, <code>StringBuilder</code>, <code>struct</code> for tiny values, and avoiding needless reflection.</p>
+    </div></details>
+  </section>
+
+  <section class="topic" id="next" data-nav="Where to go next" data-group="Resources" data-level="b">
+    <h2>Where to go next <span class="badge b">Roadmap</span></h2>
+    <p>Continue with the <a href="DotNet-Core-Modern-NET-Topics.html">.NET Core / Modern .NET</a> topics and the <a href="ASP.NET-Core-Web-API-Topics.html">ASP.NET Core Web API</a> topics. For long-form lessons, labs and quizzes see <a href="CSharp-Concepts-Guide.html">C# Concepts</a>, <a href="ASP.NET-Core-Concepts-Guide.html">ASP.NET Core Concepts</a> and <a href="ASP.NET-Core-Web-API-Guide.html">Web API</a>.</p>
+  </section>
+
+</main>
+</div>
+
+<script src="assets/guide.js"></script>
+</body>
+</html>

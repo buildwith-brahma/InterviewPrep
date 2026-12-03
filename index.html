@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Interview Prep Hub - C#, ASP.NET Core, SQL, AngularJS, React, Cloud, Networking, Delivery, Leadership</title>
+<title>Interview Prep Hub - C#, .NET, ASP.NET Core, SQL, AngularJS, React, Cloud, Networking, Delivery, Leadership</title>
 <style>
 :root{--bg:#f4f6fa;--surface:#fff;--surface2:#eef1f7;--border:#dde2ec;--text:#1d2433;--muted:#5b667a;--accent:#512bd4;--bar:#161a27;--bar-text:#b9c0d4}
 body.dark{--bg:#0f1219;--surface:#181c27;--surface2:#202534;--border:#2a3042;--text:#e4e8f2;--muted:#9aa4bb;--accent:#9b84f5;--bar:#0b0d13}
@@ -78,12 +78,12 @@ h3{margin:34px 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:1.4
     <div class="wrap">
       <div class="hero">
         <h1>Interview Prep Hub</h1>
-        <p>One page to reach all eleven guides without opening each file by hand. Pick a guide below or use the tabs at the top; each guide keeps its own sidebar, search, labs and quizzes.</p>
+        <p>One page to reach all fourteen guides without opening each file by hand. Pick a guide below or use the tabs at the top; each guide keeps its own sidebar and search. The last three are topic-by-topic checklists for C#, modern .NET and Web API.</p>
       </div>
       <div class="grid" id="cards"></div>
       <h3>Suggested learning order</h3>
       <div class="path" id="path"></div>
-      <div class="tip">Shortcuts: press <span class="kbd">1</span>-<span class="kbd">9</span> to jump to guides 1-9, <span class="kbd">0</span> for guide 10, <span class="kbd">-</span> for guide 11, and <span class="kbd">Esc</span> or <span class="kbd">H</span> to return here (works while this page has focus; click the header first if a guide has captured the keyboard). Inside a guide, <span class="kbd">/</span> searches its topics.</div>
+      <div class="tip">Shortcuts: press <span class="kbd">1</span>-<span class="kbd">9</span> to jump to guides 1-9, <span class="kbd">0</span> for guide 10, <span class="kbd">-</span> 11, <span class="kbd">=</span> 12, <span class="kbd">[</span> 13, <span class="kbd">]</span> 14, and <span class="kbd">Esc</span> or <span class="kbd">H</span> to return here (works while this page has focus; click the header first if a guide has captured the keyboard). Inside a guide, <span class="kbd">/</span> searches its topics.</div>
     </div>
   </div>
 </main>
@@ -124,8 +124,18 @@ h3{margin:34px 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:1.4
       points: ['BLUF writing, meetings, status and escalation', 'SBI feedback, conflict and negotiation', 'Mentoring, delegation, psychological safety', 'STAR builder, Eisenhower triage, behavioural Q&A'] },
     { id: 'caseflow', file: 'CaseFlow-Agile-Case-Study.html', title: 'CaseFlow Case Study', color: '#0078d4',
       blurb: 'One realistic Agile project followed end to end: business requirement to development, testing, release, production and support.',
-      points: ['Epics, features, stories and tasks with estimates', 'Architecture, APIs, database, sprints and CI/CD', 'Defects, incidents, problems and change requests', 'US-101 traced from requirement to hotfix'] }
+      points: ['Epics, features, stories and tasks with estimates', 'Architecture, APIs, database, sprints and CI/CD', 'Defects, incidents, problems and change requests', 'US-101 traced from requirement to hotfix'] },
+    { id: 'cs-topics', file: 'CSharp-Fundamentals-Topics.html', title: 'C# Fundamentals Topics', color: '#7c3aed',
+      blurb: 'Topic-by-topic checklist: every C# concept as a short answer with a code sample, from types to async and design patterns.',
+      points: ['Types, strings, collections, generics', 'OOP, interfaces, records, extension methods', 'Delegates, LINQ, exceptions, GC, IDisposable', 'async/await, threading, SOLID, reflection, Span'] },
+    { id: 'dotnet-topics', file: 'DotNet-Core-Modern-NET-Topics.html', title: '.NET Core / Modern .NET Topics', color: '#0e8f8f',
+      blurb: 'Topic-by-topic checklist for the platform: runtime, DI, configuration, middleware, hosting, HttpClient, EF Core and testing.',
+      points: ['CLR, JIT, GC generations, .NET vs Framework', 'DI lifetimes, options pattern, logging', 'Middleware, Generic Host, Kestrel, background services', 'HttpClientFactory, caching, EF Core, health checks, Docker'] },
+    { id: 'webapi-topics', file: 'ASP.NET-Core-Web-API-Topics.html', title: 'Web API Topics', color: '#1f9d4d',
+      blurb: 'Topic-by-topic checklist for Web APIs: REST, controllers, security, error handling, design, EF Core, testing and advanced topics.',
+      points: ['REST, HTTP methods, status codes, routing, binding', 'JWT, OAuth 2.0, OIDC, policies, CORS, rate limiting', 'ProblemDetails, DTOs, versioning, paging, JSON Patch', 'EF Core, caching, Swagger, filters, Minimal APIs, resilience'] }
   ];
+  var KEYS = '1234567890-=[]';                              // keyboard shortcut for guide 1..14
   var $ = function (s) { return document.querySelector(s); };
   var tabs = $('#tabs'), main = $('main'), home = $('#home'), frames = {}, current = null;
 
@@ -141,7 +151,7 @@ h3{margin:34px 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:1.4
     c.onclick = function () { show(g.id); };
     $('#cards').appendChild(c);
   });
-  $('#path').innerHTML = ['C# Concepts', 'ASP.NET Core Concepts', 'ASP.NET Core Web API', 'SQL Server & DB design', 'AngularJS 1.x / React', 'Networking & HTTP', 'Cloud basics', 'Delivery fundamentals', 'Leadership & communication', 'CaseFlow end-to-end case study'].map(function (t) { return '<div>' + t + '</div>'; }).join('<span>&rarr;</span>');
+  $('#path').innerHTML = ['C# Concepts', 'C# Fundamentals Topics', '.NET Core Topics', 'ASP.NET Core Concepts', 'ASP.NET Core Web API', 'Web API Topics', 'SQL Server & DB design', 'AngularJS 1.x / React', 'Networking & HTTP', 'Cloud basics', 'Delivery fundamentals', 'Leadership & communication', 'CaseFlow end-to-end case study'].map(function (t) { return '<div>' + t + '</div>'; }).join('<span>&rarr;</span>');
 
   function show(id) {
     current = id;
@@ -178,9 +188,8 @@ h3{margin:34px 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:1.4
   $('#logo').onclick = function () { show(null); };
   document.addEventListener('keydown', function (e) {
     if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key >= '1' && e.key <= '9') { if (GUIDES[+e.key - 1]) show(GUIDES[+e.key - 1].id); }
-    else if (e.key === '0') show(GUIDES[9].id);
-    else if (e.key === '-') show(GUIDES[10].id);
+    var k = KEYS.indexOf(e.key);
+    if (k >= 0) { if (GUIDES[k]) show(GUIDES[k].id); }
     else if (e.key === 'Escape' || e.key === 'h' || e.key === 'H') show(null);
   });
   window.addEventListener('hashchange', function () { var id = location.hash.slice(1); if (id !== current) show(GUIDES.some(function (g) { return g.id === id; }) ? id : null); });

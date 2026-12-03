@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASP.NET Core Web API - Topic by Topic</title>
+<link rel="stylesheet" href="assets/guide.css">
+<style>
+:root{--accent:#1f9d4d;--accent-soft:#dcf3e4}
+body.dark{--accent:#52d68a;--accent-soft:#12301f}
+.hero{background:linear-gradient(135deg,#0d3b24,#1f9d4d 55%,#0b7ad1)}
+</style>
+</head>
+<body>
+
+<aside id="sidebar">
+  <div class="brand"><h1>ASP.NET Core Web API</h1><small>REST &rarr; Controllers &rarr; Pipeline &rarr; DI &rarr; Security &rarr; Errors &rarr; Design &rarr; EF Core &rarr; Ops</small></div>
+  <div class="search"><input id="search" type="search" placeholder="Search concepts ( press / )" autocomplete="off"><div id="search-results"></div></div>
+  <nav id="nav"></nav>
+</aside>
+
+<div id="main">
+  <div id="topbar">
+    <button id="menu-btn" type="button">Menu</button>
+    <div class="prog"><i id="progress"></i></div>
+    <button id="expand-all" type="button">Expand all</button>
+    <button id="collapse-all" type="button">Collapse all</button>
+    <button id="theme-btn" type="button">Dark / Light</button>
+  </div>
+
+  <main id="content">
+
+  <div class="hero" id="top">
+    <h1>ASP.NET Core Web API &ndash; Topic by Topic</h1>
+    <p>A concept-by-concept checklist for building and defending a Web API in an interview: <b>REST and HTTP</b>, <b>controllers and routing</b>, <b>middleware</b>, <b>DI</b>, <b>JWT / OAuth security</b>, <b>error handling</b>, <b>API design</b>, <b>EF Core</b>, <b>performance</b>, <b>Swagger</b>, <b>testing</b>, <b>observability</b> and advanced topics. Each entry is collapsible with a short answer and, where useful, a code sample.</p>
+    <div class="chips"><span>REST &middot; HTTP</span><span>Controllers &middot; Routing</span><span>Model binding &middot; Validation</span><span>JWT &middot; OAuth2 &middot; Policies</span><span>ProblemDetails</span><span>DTO &middot; Paging</span><span>EF Core</span><span>Swagger &middot; Testing</span></div>
+  </div>
+
+  <section class="topic" id="how-to-use" data-nav="How to use this page" data-group="Start here">
+    <h2>How to use this page</h2>
+    <div class="grid3">
+      <div class="card"><h4>1. Learn the request path</h4><p>Follow one request: HTTP &rarr; middleware &rarr; routing &rarr; filters &rarr; model binding &rarr; action &rarr; result. Most questions fit somewhere on that path.</p></div>
+      <div class="card"><h4>2. Know the trade-offs</h4><p>Be ready to say when you would choose Minimal APIs over controllers, JWT over cookies, or a DTO over exposing the entity.</p></div>
+      <div class="card"><h4>3. Go deeper elsewhere</h4><p>For the full project, labs and quiz see the <a href="ASP.NET-Core-Web-API-Guide.html">Web API guide</a>. Press <span class="kbd">/</span> to search here.</p></div>
+    </div>
+  </section>
+
+  <div class="part-title">Part 1 &mdash; Web API fundamentals</div>
+
+  <section class="topic" id="rest" data-nav="REST and HTTP basics" data-group="1 · Fundamentals" data-level="b">
+    <h2>REST and HTTP basics <span class="badge b">Basic</span></h2>
+
+    <details class="qa"><summary>Web API Fundamentals</summary><div class="dbody">
+      <p>A Web API exposes application functionality over HTTP so any client (SPA, mobile, another service) can use it, usually exchanging JSON. In ASP.NET Core it is built with controllers or Minimal APIs on top of the same middleware pipeline.</p>
+    </div></details>
+
+    <details class="qa"><summary>REST</summary><div class="dbody">
+      <p><b>Representational State Transfer</b>: an architectural style where resources (nouns) are identified by URLs and manipulated through a uniform interface (HTTP verbs), with stateless requests and representations such as JSON.</p>
+    </div></details>
+
+    <details class="qa"><summary>RESTful API Principles</summary><div class="dbody">
+      <ul>
+        <li><b>Resource-based URLs</b>: <code>/api/orders/42</code>, not <code>/api/getOrder</code>.</li>
+        <li><b>Uniform interface</b>: verbs carry the action, status codes carry the outcome.</li>
+        <li><b>Stateless</b>: each request has everything needed (token included); no server session.</li>
+        <li><b>Cacheable</b> responses where safe, and a <b>layered</b> system (proxies, gateways).</li>
+        <li><b>Client-server</b> separation; optional <b>HATEOAS</b> links.</li>
+      </ul>
+    </div></details>
+
+    <details class="qa"><summary>HTTP Request / Response</summary><div class="dbody">
+      <pre data-lang="http" data-file="Request and response">POST /api/orders HTTP/1.1
+Host: api.example.com
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer eyJhbGciOi...
+
+{ "customerId": 7, "items": [ { "sku": "A1", "qty": 2 } ] }
+
+HTTP/1.1 201 Created
+Location: /api/orders/42
+Content-Type: application/json
+
+{ "id": 42, "status": "Pending" }</pre>
+      <p>A request has a method, URL, headers and optional body. A response has a status code, headers and optional body.</p>
+    </div></details>
+
+    <details class="qa"><summary>HTTP Methods</summary><div class="dbody">
+      <div class="tblwrap"><table><tr><th>Method</th><th>Purpose</th><th>Safe</th><th>Idempotent</th><th>Body</th></tr>
+        <tr><td><b>GET</b></td><td>Read a resource or list</td><td class="yes">Yes</td><td class="yes">Yes</td><td>No</td></tr>
+        <tr><td><b>POST</b></td><td>Create / run an action</td><td class="no">No</td><td class="no">No</td><td>Yes</td></tr>
+        <tr><td><b>PUT</b></td><td>Replace a resource completely</td><td class="no">No</td><td class="yes">Yes</td><td>Yes</td></tr>
+        <tr><td><b>PATCH</b></td><td>Partial update</td><td class="no">No</td><td class="mid">Not guaranteed</td><td>Yes</td></tr>
+        <tr><td><b>DELETE</b></td><td>Remove a resource</td><td class="no">No</td><td class="yes">Yes</td><td>Usually no</td></tr>
+        <tr><td><b>HEAD</b></td><td>Like GET, headers only</td><td class="yes">Yes</td><td class="yes">Yes</td><td>No</td></tr>
+        <tr><td><b>OPTIONS</b></td><td>Describe allowed methods; CORS preflight</td><td class="yes">Yes</td><td class="yes">Yes</td><td>No</td></tr></table></div>
+    </div></details>
+
+    <details class="qa"><summary>GET</summary><div class="dbody"><p>Retrieves data and must not change state. Cacheable. Parameters go in the route or query string, never a body. Returns <code>200</code>, <code>404</code> if absent, or <code>304</code> with ETags.</p></div></details>
+    <details class="qa"><summary>POST</summary><div class="dbody"><p>Creates a resource (server picks the ID) or triggers a process. Return <code>201 Created</code> with a <code>Location</code> header. Not idempotent, so retries can duplicate; use an idempotency key for payments and orders.</p></div></details>
+    <details class="qa"><summary>PUT</summary><div class="dbody"><p>Replaces the whole resource at a known URL (or creates it there). Missing fields are reset, so clients send the full object. Idempotent: repeating gives the same state. Returns <code>200</code>/<code>204</code>.</p></div></details>
+    <details class="qa"><summary>PATCH</summary><div class="dbody"><p>Applies a partial change (only the fields sent, or a JSON Patch document). Preferred over PUT for small edits and for avoiding overwriting concurrent changes.</p></div></details>
+    <details class="qa"><summary>DELETE</summary><div class="dbody"><p>Removes a resource. Idempotent by effect: the second call finds it gone (<code>404</code> or <code>204</code>, be consistent). Return <code>204 No Content</code>. Consider soft delete for auditing.</p></div></details>
+    <details class="qa"><summary>HEAD</summary><div class="dbody"><p>Same as GET without the body. Used to check existence, size (<code>Content-Length</code>) or freshness (<code>ETag</code>, <code>Last-Modified</code>) cheaply.</p></div></details>
+    <details class="qa"><summary>OPTIONS</summary><div class="dbody"><p>Returns the supported methods (<code>Allow</code>). Browsers send an automatic <b>preflight</b> OPTIONS for cross-origin requests with custom headers or non-simple methods; the CORS middleware answers it.</p></div></details>
+
+    <details class="qa"><summary>HTTP Status Codes</summary><div class="dbody">
+      <div class="tblwrap"><table><tr><th>Class</th><th>Common codes</th></tr>
+        <tr><td><b>2xx</b> success</td><td><code>200 OK</code>, <code>201 Created</code>, <code>202 Accepted</code>, <code>204 No Content</code></td></tr>
+        <tr><td><b>3xx</b> redirect</td><td><code>301/302/307/308</code>, <code>304 Not Modified</code></td></tr>
+        <tr><td><b>4xx</b> client error</td><td><code>400 Bad Request</code>, <code>401 Unauthorized</code> (not authenticated), <code>403 Forbidden</code> (not allowed), <code>404 Not Found</code>, <code>405</code>, <code>409 Conflict</code>, <code>415 Unsupported Media Type</code>, <code>422 Unprocessable Entity</code>, <code>429 Too Many Requests</code></td></tr>
+        <tr><td><b>5xx</b> server error</td><td><code>500 Internal Server Error</code>, <code>502 Bad Gateway</code>, <code>503 Service Unavailable</code>, <code>504 Gateway Timeout</code></td></tr></table></div>
+    </div></details>
+
+    <details class="qa"><summary>HTTP Headers</summary><div class="dbody">
+      <p>Metadata on requests and responses: <code>Content-Type</code>, <code>Accept</code>, <code>Authorization</code>, <code>Cache-Control</code>, <code>ETag</code>, <code>Location</code>, <code>User-Agent</code>, <code>Origin</code>. Custom headers conventionally avoid the old <code>X-</code> prefix.</p>
+    </div></details>
+
+    <details class="qa"><summary>Request Headers vs Response Headers</summary><div class="dbody">
+      <p><b>Request</b> headers are sent by the client (<code>Accept</code>, <code>Authorization</code>, <code>If-None-Match</code>, <code>Origin</code>). <b>Response</b> headers come from the server (<code>Location</code>, <code>Set-Cookie</code>, <code>ETag</code>, <code>Retry-After</code>, <code>Access-Control-Allow-Origin</code>). Some, such as <code>Content-Type</code>, appear on both and describe their own body.</p>
+    </div></details>
+
+    <details class="qa"><summary>Content-Type</summary><div class="dbody"><p>Describes the format of the <i>body being sent</i>: <code>application/json</code>, <code>multipart/form-data</code>, <code>application/x-www-form-urlencoded</code>. If the API cannot handle it, respond <code>415</code>.</p></div></details>
+    <details class="qa"><summary>Accept Header</summary><div class="dbody"><p>Tells the server which formats the client can receive (<code>Accept: application/json</code>). The server picks via content negotiation, or returns <code>406 Not Acceptable</code> if it cannot comply.</p></div></details>
+
+    <details class="qa"><summary>URI / URL</summary><div class="dbody">
+      <p>A URI identifies a resource; a URL also says how to locate it. Structure: <code>scheme://host:port/path?query#fragment</code>. Use plural nouns, lowercase, hyphens, and hierarchy for relationships (<code>/customers/7/orders</code>); avoid verbs and file extensions.</p>
+    </div></details>
+
+    <details class="qa"><summary>Route vs Query Parameters</summary><div class="dbody">
+      <p><b>Route</b> parameters identify a resource (<code>/products/15</code>). <b>Query</b> parameters filter, sort, page or tweak a collection (<code>/products?category=books&amp;page=2&amp;sort=price</code>). Identity in the path, options in the query.</p>
+    </div></details>
+
+    <details class="qa"><summary>Request Body</summary><div class="dbody"><p>Carries the data for POST, PUT and PATCH, normally JSON, deserialised into a DTO. GET and DELETE should not rely on a body. Limit size (<code>MaxRequestBodySize</code>) and validate it.</p></div></details>
+    <details class="qa"><summary>JSON Request / Response</summary><div class="dbody"><p>ASP.NET Core uses <code>System.Text.Json</code> with camelCase by default. Return objects or DTOs and the framework serialises them; avoid returning EF entities with cycles. Set <code>Content-Type: application/json</code>.</p></div></details>
+
+    <details class="qa"><summary>Idempotency</summary><div class="dbody">
+      <p>An operation is idempotent if repeating it has the same effect as doing it once, which makes retries safe after timeouts. GET, PUT, DELETE are idempotent by definition; POST is not, so protect it with an <code>Idempotency-Key</code> header that the server stores and replays.</p>
+    </div></details>
+
+    <details class="qa"><summary>Safe vs Idempotent HTTP Methods</summary><div class="dbody">
+      <p><b>Safe</b> = read-only, no side effects (GET, HEAD, OPTIONS). <b>Idempotent</b> = same end state if repeated (GET, HEAD, OPTIONS, PUT, DELETE). Every safe method is idempotent, but PUT and DELETE are idempotent without being safe. POST and (usually) PATCH are neither.</p>
+    </div></details>
+  </section>
+
+  <div class="part-title">Part 2 &mdash; Controllers, routing and binding</div>
+
+  <section class="topic" id="controllers" data-nav="Controllers and routing" data-group="2 · Controllers" data-level="b">
+    <h2>Controllers and routing <span class="badge b">Basic</span></h2>
+
+    <details class="qa"><summary>Controller</summary><div class="dbody">
+      <p>A class that groups related actions and handles HTTP requests for a resource. Keep it thin: validate, call a service, map to a result. Business logic belongs in services.</p>
+    </div></details>
+
+    <details class="qa"><summary>ControllerBase</summary><div class="dbody">
+      <p>The base class for API controllers (no view support) with helpers: <code>Ok()</code>, <code>NotFound()</code>, <code>CreatedAtAction()</code>, <code>BadRequest()</code>, <code>User</code>, <code>Request</code>. <code>Controller</code> adds MVC view features; use <code>ControllerBase</code> for APIs.</p>
+    </div></details>
+
+    <details class="qa"><summary>APIController Attribute</summary><div class="dbody">
+      <p><code>[ApiController]</code> enables API conventions: <b>automatic 400</b> when <code>ModelState</code> is invalid (as ProblemDetails), <b>binding source inference</b> (complex types from the body, simple from route/query), required attribute routing, and <code>ProblemDetails</code> for error status codes.</p>
+    </div></details>
+
+    <details class="qa"><summary>Action Methods</summary><div class="dbody">
+      <p>Public methods that handle requests. They return <code>IActionResult</code>, <code>ActionResult&lt;T&gt;</code> or a plain type, and are usually <code>async Task&lt;...&gt;</code> accepting a <code>CancellationToken</code>.</p>
+      <pre data-lang="csharp" data-file="OrdersController.cs">[ApiController]
+[Route("api/[controller]")]
+public class OrdersController(IOrderService orders) : ControllerBase
+{
+    [HttpGet("{id:int}")]
+    [ProducesResponseType&lt;OrderDto&gt;(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task&lt;ActionResult&lt;OrderDto&gt;&gt; Get(int id, CancellationToken ct)
+    {
+        var order = await orders.GetAsync(id, ct);
+        return order is null ? NotFound() : Ok(order);
+    }
+
+    [HttpPost]
+    public async Task&lt;ActionResult&lt;OrderDto&gt;&gt; Create(CreateOrderRequest req, CancellationToken ct)
+    {
+        var created = await orders.CreateAsync(req, ct);
+        return CreatedAtAction(nameof(Get), new { id = created.Id }, created);   // 201 + Location
+    }
+}</pre>
+    </div></details>
+
+    <details class="qa"><summary>Attribute Routing</summary><div class="dbody"><p>Routes are declared on controllers and actions with attributes. It is the recommended style for APIs because URLs map clearly to resources and support route constraints and multiple routes per action.</p></div></details>
+    <details class="qa"><summary>Conventional Routing</summary><div class="dbody"><p>A global template such as <code>{controller=Home}/{action=Index}/{id?}</code> defined with <code>MapControllerRoute</code>. Suits MVC apps with views; not used for REST APIs, which need predictable resource URLs.</p></div></details>
+    <details class="qa"><summary>Route Attribute</summary><div class="dbody"><p><code>[Route("api/[controller]")]</code> sets a prefix (the <code>[controller]</code> token is replaced by the class name without "Controller"). Action routes are appended.</p></div></details>
+
+    <details class="qa"><summary>HttpGet</summary><div class="dbody"><p><code>[HttpGet]</code> or <code>[HttpGet("{id}")]</code> maps GET to the action. The same pattern applies to the verbs below.</p></div></details>
+    <details class="qa"><summary>HttpPost</summary><div class="dbody"><p><code>[HttpPost]</code>: create; body bound from JSON.</p></div></details>
+    <details class="qa"><summary>HttpPut</summary><div class="dbody"><p><code>[HttpPut("{id}")]</code>: replace; check that the route id matches the body id.</p></div></details>
+    <details class="qa"><summary>HttpPatch</summary><div class="dbody"><p><code>[HttpPatch("{id}")]</code>: partial update.</p></div></details>
+    <details class="qa"><summary>HttpDelete</summary><div class="dbody"><p><code>[HttpDelete("{id}")]</code>: remove; return <code>204</code>.</p></div></details>
+
+    <details class="qa"><summary>Route Parameters</summary><div class="dbody">
+      <p>Placeholders in the template, optionally with constraints: <code>{id:int}</code>, <code>{id:guid}</code>, <code>{name:minlength(3)}</code>, <code>{slug?}</code>. A failed constraint means no match (404), not a validation error.</p>
+    </div></details>
+
+    <details class="qa"><summary>Query String Parameters</summary><div class="dbody"><p>Simple action parameters not in the route come from the query string by inference: <code>Get(string? q, int page = 1)</code> handles <code>?q=abc&amp;page=2</code>. Group many into one object with <code>[FromQuery]</code>.</p></div></details>
+
+    <details class="qa"><summary>FromBody</summary><div class="dbody"><p>Binds the JSON request body to the parameter. Only one <code>[FromBody]</code> parameter is allowed per action; inferred automatically for complex types under <code>[ApiController]</code>.</p></div></details>
+    <details class="qa"><summary>FromRoute</summary><div class="dbody"><p>Binds from the URL path segment.</p></div></details>
+    <details class="qa"><summary>FromQuery</summary><div class="dbody"><p>Binds from the query string, also for a complex type: <code>[FromQuery] ProductFilter f</code>.</p></div></details>
+    <details class="qa"><summary>FromHeader</summary><div class="dbody"><p>Binds a request header: <code>[FromHeader(Name = "X-Correlation-Id")] string? cid</code>.</p></div></details>
+    <details class="qa"><summary>Model Binding</summary><div class="dbody">
+      <p>Converts request data (route, query, headers, body, form) into action parameters and objects. Failures are recorded in <code>ModelState</code>; with <code>[ApiController]</code> they produce a <code>400</code> automatically. Specify the source explicitly when inference is ambiguous.</p>
+      <pre data-lang="csharp" data-file="Binding.cs">[HttpGet("search")]
+public IActionResult Search([FromQuery] ProductFilter filter,
+                            [FromHeader(Name = "X-Tenant")] string? tenant) =&gt; Ok();
+
+public record ProductFilter(string? Q, decimal? MinPrice, int Page = 1, int PageSize = 20);</pre>
+    </div></details>
+
+    <details class="qa"><summary>Model Validation</summary><div class="dbody">
+      <p>After binding, validation attributes (and <code>IValidatableObject</code>) run and populate <code>ModelState</code>. With <code>[ApiController]</code> an invalid model returns <code>400</code> with a validation <code>ProblemDetails</code> and the action does not run. Validation protects the API; it is also needed server-side even when the client validates.</p>
+    </div></details>
+
+    <details class="qa"><summary>Data Annotations</summary><div class="dbody">
+      <p>Attributes on DTO properties: <code>[Required]</code>, <code>[StringLength]</code>, <code>[Range]</code>, <code>[EmailAddress]</code>, <code>[RegularExpression]</code>, <code>[MaxLength]</code>, <code>[Compare]</code>.</p>
+      <pre data-lang="csharp" data-file="CreateOrderRequest.cs">public class CreateProductRequest
+{
+    [Required, StringLength(80, MinimumLength = 2)] public string Name { get; set; } = "";
+    [Range(0.01, 100000)] public decimal Price { get; set; }
+    [EmailAddress] public string? SupportEmail { get; set; }
+}</pre>
+    </div></details>
+
+    <details class="qa"><summary>Custom Validation</summary><div class="dbody">
+      <p>Write a <code>ValidationAttribute</code>, implement <code>IValidatableObject</code> for cross-field rules, or use <b>FluentValidation</b> for complex, testable rules.</p>
+      <pre data-lang="csharp" data-file="Validation.cs">public class FutureDateAttribute : ValidationAttribute
+{
+    protected override ValidationResult? IsValid(object? value, ValidationContext ctx) =&gt;
+        value is DateTime d &amp;&amp; d &gt; DateTime.UtcNow ? ValidationResult.Success : new ValidationResult("Date must be in the future");
+}
+
+public class BookingRequest : IValidatableObject
+{
+    public DateTime Start { get; set; } public DateTime End { get; set; }
+    public IEnumerable&lt;ValidationResult&gt; Validate(ValidationContext c)
+    { if (End &lt;= Start) yield return new ValidationResult("End must be after Start", new[] { nameof(End) }); }
+}</pre>
+    </div></details>
+
+    <details class="qa"><summary>IActionResult</summary><div class="dbody"><p>The most flexible return type: any status result (<code>Ok</code>, <code>NotFound</code>, <code>BadRequest</code>). Its drawback is that the response type is invisible to Swagger unless you add <code>[ProducesResponseType]</code>.</p></div></details>
+    <details class="qa"><summary>ActionResult</summary><div class="dbody"><p><code>ActionResult&lt;T&gt;</code> lets you return either a <code>T</code> or a result, and documents <code>T</code> automatically for OpenAPI. The preferred return type for typical actions.</p></div></details>
+    <details class="qa"><summary>ObjectResult</summary><div class="dbody"><p>Writes an object as the body using content negotiation and a chosen status (<code>OkObjectResult</code>, <code>NotFoundObjectResult</code> derive from it). Use <code>new ObjectResult(body) { StatusCode = 418 }</code> for custom codes.</p></div></details>
+    <details class="qa"><summary>StatusCodeResult</summary><div class="dbody"><p>Sets a status code with no body: <code>StatusCode(204)</code>, <code>NoContent()</code>, <code>Unauthorized()</code>.</p></div></details>
+  </section>
+
+  <div class="part-title">Part 3 &mdash; Middleware and dependency injection</div>
+
+  <section class="topic" id="pipeline" data-nav="Middleware and request pipeline" data-group="3 · Pipeline & DI" data-level="i">
+    <h2>Middleware and request pipeline <span class="badge i">Mid</span></h2>
+
+    <details class="qa"><summary>ASP.NET Core Request Pipeline</summary><div class="dbody">
+      <div class="diagram"><div class="dtitle">One request</div><div class="pipeline">
+        <div class="stage">Kestrel</div><div class="stage">Middleware chain</div><div class="stage">Endpoint routing</div><div class="stage">Filters</div><div class="stage">Model binding + validation</div><div class="stage hit">Action</div><div class="stage">Result &amp; formatter</div></div></div>
+      <p>The response flows back through the same middleware in reverse.</p>
+    </div></details>
+
+    <details class="qa"><summary>Middleware</summary><div class="dbody"><p>Components in the pipeline, each deciding whether to pass to the next. They handle cross-cutting concerns for every request (errors, auth, logging, CORS) before MVC/endpoints see it.</p></div></details>
+    <details class="qa"><summary>Built-in Middleware</summary><div class="dbody"><p><code>UseExceptionHandler</code>, <code>UseHsts</code>, <code>UseHttpsRedirection</code>, <code>UseStaticFiles</code>, <code>UseRouting</code>, <code>UseCors</code>, <code>UseAuthentication</code>, <code>UseAuthorization</code>, <code>UseRateLimiter</code>, <code>UseResponseCaching</code>, <code>UseResponseCompression</code>, <code>UseOutputCache</code>, <code>UseHealthChecks</code>.</p></div></details>
+
+    <details class="qa"><summary>Custom Middleware</summary><div class="dbody">
+      <pre data-lang="csharp" data-file="RequestTimingMiddleware.cs">public class RequestTimingMiddleware(RequestDelegate next, ILogger&lt;RequestTimingMiddleware&gt; log)
+{
+    public async Task InvokeAsync(HttpContext ctx)
+    {
+        var sw = Stopwatch.StartNew();
+        await next(ctx);
+        log.LogInformation("{Method} {Path} -&gt; {Status} in {Ms} ms",
+            ctx.Request.Method, ctx.Request.Path, ctx.Response.StatusCode, sw.ElapsedMilliseconds);
+    }
+}
+app.UseMiddleware&lt;RequestTimingMiddleware&gt;();</pre>
+    </div></details>
+
+    <details class="qa"><summary>Use</summary><div class="dbody"><p>Adds middleware that can run code before and after <code>next()</code>.</p></div></details>
+    <details class="qa"><summary>Run</summary><div class="dbody"><p>Adds terminal middleware; it does not call next, so nothing after it executes.</p></div></details>
+    <details class="qa"><summary>Map</summary><div class="dbody"><p>Branches the pipeline for requests under a path prefix. (Do not confuse it with <code>MapGet</code>/<code>MapControllers</code>, which register endpoints.)</p></div></details>
+
+    <details class="qa"><summary>Middleware Execution Order</summary><div class="dbody">
+      <p>Order is the order of <code>Use...</code> calls. A safe order for an API:</p>
+      <pre data-lang="csharp" data-file="Order.cs">app.UseExceptionHandler();
+app.UseHsts();
+app.UseHttpsRedirection();
+app.UseResponseCompression();
+app.UseRouting();
+app.UseCors("web");
+app.UseRateLimiter();
+app.UseAuthentication();     // who are you?
+app.UseAuthorization();      // what may you do?
+app.MapControllers();</pre>
+    </div></details>
+
+    <details class="qa"><summary>Exception Handling Middleware</summary><div class="dbody"><p>Place it first so it wraps the rest of the pipeline and converts exceptions into consistent <code>ProblemDetails</code> responses, logging once. See "Global Exception Handling" below.</p></div></details>
+    <details class="qa"><summary>Authentication Middleware</summary><div class="dbody"><p><code>UseAuthentication</code> runs the configured scheme (for example JWT bearer), validates the credentials and sets <code>HttpContext.User</code>. It does not block anonymous users by itself.</p></div></details>
+    <details class="qa"><summary>Authorization Middleware</summary><div class="dbody"><p><code>UseAuthorization</code> enforces <code>[Authorize]</code> policies for the matched endpoint, returning <code>401</code> (no identity) or <code>403</code> (identity lacks permission). It must come after routing and authentication.</p></div></details>
+    <details class="qa"><summary>CORS Middleware</summary><div class="dbody"><p>Adds the <code>Access-Control-*</code> headers that let browser JavaScript on another origin call the API, and answers preflight requests. Place after routing and before authorization.</p></div></details>
+    <details class="qa"><summary>Static File Middleware</summary><div class="dbody"><p>Serves files from <code>wwwroot</code> (SPA bundles, images) without hitting MVC. Add <code>UseDefaultFiles</code>/<code>MapFallbackToFile</code> for a single-page app. Usually unnecessary for a pure API.</p></div></details>
+    <details class="qa"><summary>Endpoint Routing</summary><div class="dbody"><p>Routing is split in two: <code>UseRouting</code> selects the endpoint, middleware in between (CORS, auth) can read endpoint metadata such as <code>[Authorize]</code>, then the endpoint executes. In .NET 6+ minimal hosting this wiring is implicit, but explicit <code>UseRouting</code> is still needed when middleware must run between selection and execution.</p></div></details>
+  </section>
+
+  <section class="topic" id="di" data-nav="Dependency injection in APIs" data-group="3 · Pipeline & DI" data-level="b">
+    <h2>Dependency injection in APIs <span class="badge b">Basic</span></h2>
+
+    <details class="qa"><summary>Dependency Injection</summary><div class="dbody"><p>The framework creates services and supplies them to controllers, middleware, filters and handlers. It makes code loosely coupled and testable. All the lifetimes and registration methods below apply.</p></div></details>
+    <details class="qa"><summary>Constructor Injection</summary><div class="dbody">
+      <p>The default and preferred way: dependencies are visible, immutable (<code>readonly</code>), and the object is never half-built. Too many constructor parameters (&gt; 4-5) signals a class doing too much.</p>
+      <pre data-lang="csharp" data-file="CtorInjection.cs">public class ProductsController(IProductService products, ILogger&lt;ProductsController&gt; log) : ControllerBase { }</pre>
+    </div></details>
+    <details class="qa"><summary>Method Injection</summary><div class="dbody"><p>For a dependency used by one action only, inject it into the action with <code>[FromServices]</code> (or implicitly in Minimal APIs): <code>Get([FromServices] IClock clock)</code>. Also used for scoped services in middleware <code>InvokeAsync</code>.</p></div></details>
+    <details class="qa"><summary>IServiceCollection</summary><div class="dbody"><p>The registration collection (<code>builder.Services</code>) where services and their lifetimes are declared.</p></div></details>
+    <details class="qa"><summary>IServiceProvider</summary><div class="dbody"><p>The container that resolves services at run time. Avoid calling it directly in application code (service locator).</p></div></details>
+    <details class="qa"><summary>AddTransient</summary><div class="dbody"><p>New instance every time. Stateless, lightweight services.</p></div></details>
+    <details class="qa"><summary>AddScoped</summary><div class="dbody"><p>One instance per HTTP request; the right choice for <code>DbContext</code> and request-bound services.</p></div></details>
+    <details class="qa"><summary>AddSingleton</summary><div class="dbody"><p>One instance for the app; must be thread-safe and not hold request state.</p></div></details>
+    <details class="qa"><summary>Service Lifetimes</summary><div class="dbody">
+      <pre data-lang="csharp" data-file="Lifetimes.cs">builder.Services.AddScoped&lt;IProductService, ProductService&gt;();        // per request
+builder.Services.AddSingleton&lt;IClock, SystemClock&gt;();                 // shared
+builder.Services.AddTransient&lt;IGuidFactory, GuidFactory&gt;();           // always new
+builder.Services.AddDbContext&lt;AppDbContext&gt;(o =&gt; o.UseSqlServer(cs));  // scoped by default</pre>
+    </div></details>
+    <details class="qa"><summary>Scoped Service in Singleton</summary><div class="dbody">
+      <p>A captive dependency: the singleton holds the first scoped instance forever (for example a stale or disposed <code>DbContext</code>), causing bugs and thread-safety issues. Scope validation catches it in Development. Fix by making the consumer scoped, or inject <code>IServiceScopeFactory</code> and create a scope per operation.</p>
+      <pre data-lang="csharp" data-file="Scope.cs">public class ReportJob(IServiceScopeFactory scopes) : BackgroundService
+{
+    protected override async Task ExecuteAsync(CancellationToken ct)
+    {
+        using var scope = scopes.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService&lt;AppDbContext&gt;();
+        // use db
+    }
+}</pre>
+    </div></details>
+    <details class="qa"><summary>Dependency Injection Best Practices</summary><div class="dbody">
+      <ul>
+        <li>Depend on interfaces for things you will fake or swap; do not interface everything.</li>
+        <li>Prefer constructor injection; avoid service locator and static access.</li>
+        <li>Never let a longer-lived service depend on a shorter-lived one.</li>
+        <li>Do not do heavy work in constructors; keep them cheap.</li>
+        <li>Group registrations in <code>AddXxx</code> extension methods per feature.</li>
+        <li>Make singletons thread-safe; dispose what you create yourself.</li>
+      </ul>
+    </div></details>
+  </section>
+
+  <div class="part-title">Part 4 &mdash; Authentication, authorization and API security</div>
+
+  <section class="topic" id="auth" data-nav="Authentication and authorization" data-group="4 · Security" data-level="a">
+    <h2>Authentication and authorization <span class="badge a">Advanced</span></h2>
+
+    <details class="qa"><summary>Authentication vs Authorization</summary><div class="dbody">
+      <p><b>Authentication</b> = who are you (identity, 401). <b>Authorization</b> = what may you do (permissions, 403). Authentication runs first and produces a <code>ClaimsPrincipal</code>; authorization evaluates it against requirements.</p>
+    </div></details>
+
+    <details class="qa"><summary>JWT Authentication</summary><div class="dbody">
+      <p>The client logs in, the server issues a signed <b>JSON Web Token</b>, and the client sends it as <code>Authorization: Bearer ...</code> on each call. The API validates the signature, issuer, audience and expiry without a server-side session, which scales across instances.</p>
+      <pre data-lang="csharp" data-file="JwtSetup.cs">builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(o =&gt;
+    {
+        o.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,  ValidIssuer = cfg["Jwt:Issuer"],
+            ValidateAudience = true, ValidAudience = cfg["Jwt:Audience"],
+            ValidateLifetime = true, ClockSkew = TimeSpan.FromMinutes(1),
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(cfg["Jwt:Key"]!))
+        };
+    });
+builder.Services.AddAuthorization();</pre>
+    </div></details>
+
+    <details class="qa"><summary>JWT Structure</summary><div class="dbody">
+      <p>Three Base64URL parts separated by dots: <code>header.payload.signature</code>. It is <b>signed, not encrypted</b>: anyone can read the payload, so never put secrets in it.</p>
+    </div></details>
+
+    <details class="qa"><summary>Header / Payload / Signature</summary><div class="dbody">
+      <div class="tblwrap"><table><tr><th>Part</th><th>Content</th></tr>
+        <tr><td><b>Header</b></td><td>Algorithm and type: <code>{"alg":"HS256","typ":"JWT"}</code></td></tr>
+        <tr><td><b>Payload</b></td><td>Claims: <code>sub</code>, <code>iss</code>, <code>aud</code>, <code>exp</code>, <code>iat</code>, <code>role</code>, custom</td></tr>
+        <tr><td><b>Signature</b></td><td>HMAC or RSA signature over header + payload; proves integrity and origin</td></tr></table></div>
+    </div></details>
+
+    <details class="qa"><summary>Access Token</summary><div class="dbody"><p>A short-lived token (5-60 minutes) presented to the API to prove identity and permissions. Short life limits damage if stolen.</p></div></details>
+    <details class="qa"><summary>Refresh Token</summary><div class="dbody"><p>A longer-lived, opaque token stored server-side that obtains a new access token without re-login. Store hashed, <b>rotate on each use</b>, bind to the device, and revoke on logout or reuse detection. Keep it out of JavaScript-readable storage (use an HttpOnly cookie).</p></div></details>
+    <details class="qa"><summary>Bearer Token</summary><div class="dbody"><p>Whoever "bears" (holds) the token gets access, so always use HTTPS and protect it. Sent in the <code>Authorization: Bearer &lt;token&gt;</code> header.</p></div></details>
+    <details class="qa"><summary>Claims</summary><div class="dbody"><p>Name/value statements about a user (<code>sub</code>, <code>email</code>, <code>role</code>, <code>tenant</code>), exposed as <code>User.Claims</code>. Keep tokens small; fetch large data on demand.</p></div></details>
+    <details class="qa"><summary>Roles</summary><div class="dbody"><p>A coarse group a user belongs to (<code>Admin</code>, <code>Manager</code>), stored as a <code>role</code> claim and checked by <code>[Authorize(Roles = "Admin")]</code>.</p></div></details>
+
+    <details class="qa"><summary>Policy-Based Authorization</summary><div class="dbody">
+      <p>Named rules built from requirements and handlers; the most flexible approach and the modern default.</p>
+      <pre data-lang="csharp" data-file="Policy.cs">builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("CanRefund", p =&gt; p.RequireRole("Manager", "Admin").RequireClaim("scope", "orders.refund"))
+    .AddPolicy("Adult", p =&gt; p.RequireAssertion(c =&gt; int.TryParse(c.User.FindFirst("age")?.Value, out var a) &amp;&amp; a &gt;= 18));
+
+[Authorize(Policy = "CanRefund")]
+[HttpPost("{id}/refund")]
+public IActionResult Refund(int id) =&gt; NoContent();</pre>
+    </div></details>
+
+    <details class="qa"><summary>Role-Based Authorization</summary><div class="dbody"><p>Simple allow-lists by role: <code>[Authorize(Roles = "Admin,Manager")]</code> (either role). Easy, but roles tend to multiply; prefer policies for fine-grained rules.</p></div></details>
+    <details class="qa"><summary>Claims-Based Authorization</summary><div class="dbody"><p>Grant access based on a claim's presence or value (<code>RequireClaim("department", "Finance")</code>). Roles are just one kind of claim.</p></div></details>
+
+    <details class="qa"><summary>Authorize Attribute</summary><div class="dbody"><p>Requires an authenticated user (and optionally a role or policy) on a controller or action. Apply it on the controller and relax with <code>[AllowAnonymous]</code>, or set a fallback policy that requires authentication everywhere (secure by default).</p></div></details>
+    <details class="qa"><summary>AllowAnonymous Attribute</summary><div class="dbody"><p>Overrides <code>[Authorize]</code> for an action (login, health, public catalog). Overrides everything else, so use sparingly.</p></div></details>
+
+    <details class="qa"><summary>OAuth 2.0</summary><div class="dbody">
+      <p>An <b>authorization</b> framework letting an app get limited access to a resource on a user's behalf through tokens, without sharing the password. Roles: resource owner, client, authorization server, resource server. Use the <b>Authorization Code flow with PKCE</b> for user apps and SPAs, and <b>Client Credentials</b> for service-to-service. The implicit flow and password grant are discouraged.</p>
+    </div></details>
+
+    <details class="qa"><summary>OpenID Connect</summary><div class="dbody"><p>A thin <b>identity layer on top of OAuth 2.0</b> that adds an <b>ID token</b> (a JWT about the user), the <code>openid</code> scope and a <code>userinfo</code> endpoint. OAuth says what an app may do; OIDC says who the user is. Providers: Microsoft Entra ID, Auth0, Okta, Keycloak, Duende IdentityServer.</p></div></details>
+    <details class="qa"><summary>Identity</summary><div class="dbody"><p>ASP.NET Core Identity manages users, hashed passwords, roles, claims, lockout, 2FA and tokens, backed by EF Core. In .NET 8+ <code>MapIdentityApi</code> exposes ready-made endpoints. For enterprise SSO, delegate to an external IdP rather than storing passwords yourself.</p></div></details>
+
+    <details class="qa"><summary>Token Validation</summary><div class="dbody"><p>On every request the middleware checks signature, <code>iss</code>, <code>aud</code>, <code>exp</code>/<code>nbf</code> and algorithm. Reject unsigned (<code>alg: none</code>) tokens, pin accepted algorithms, load signing keys from the provider's JWKS endpoint (key rotation), and keep clock skew small.</p></div></details>
+    <details class="qa"><summary>Token Expiration</summary><div class="dbody"><p>Set <code>exp</code> short for access tokens and handle <code>401</code> on the client by refreshing once and retrying. Because a JWT cannot be revoked before expiry, rely on short lifetimes, refresh-token revocation, or a deny-list for critical cases.</p></div></details>
+  </section>
+
+  <section class="topic" id="security" data-nav="API security" data-group="4 · Security" data-level="a">
+    <h2>API security <span class="badge a">Advanced</span></h2>
+
+    <details class="qa"><summary>API Security</summary><div class="dbody"><p>Defence in depth: TLS, strong authentication, least-privilege authorization, input validation, rate limiting, safe error messages, secrets hygiene, logging and dependency patching. Use the OWASP API Security Top 10 as a checklist (broken object-level authorization is number one).</p></div></details>
+    <details class="qa"><summary>HTTPS</summary><div class="dbody"><p>Encrypts traffic and authenticates the server. Use <code>UseHttpsRedirection</code> and <code>UseHsts</code> (production only), or terminate TLS at a gateway and keep the internal network trusted. Never send tokens over plain HTTP.</p></div></details>
+
+    <details class="qa"><summary>CORS</summary><div class="dbody">
+      <p>A <b>browser</b> mechanism: JavaScript on origin A may call API on origin B only if B's response permits it. It does not protect the API from non-browser clients. Allow specific origins, methods and headers; never combine <code>AllowAnyOrigin</code> with credentials.</p>
+      <pre data-lang="csharp" data-file="Cors.cs">builder.Services.AddCors(o =&gt; o.AddPolicy("web", p =&gt;
+    p.WithOrigins("https://app.example.com").WithMethods("GET", "POST", "PUT", "DELETE").WithHeaders("Authorization", "Content-Type")));
+app.UseCors("web");</pre>
+    </div></details>
+
+    <details class="qa"><summary>Same-Origin Policy</summary><div class="dbody"><p>Browsers stop a page from reading responses from a different <b>origin</b> (scheme + host + port). CORS is the controlled relaxation of this policy. The request still reaches the server; only the response is hidden from the script.</p></div></details>
+    <details class="qa"><summary>CSRF</summary><div class="dbody"><p>Cross-Site Request Forgery tricks a logged-in browser into sending an unwanted request using its automatic credentials (cookies). APIs that use <b>bearer tokens in headers</b> are not vulnerable (the browser does not attach them automatically). If you authenticate with cookies, use anti-forgery tokens and <code>SameSite</code> cookies.</p></div></details>
+    <details class="qa"><summary>XSS</summary><div class="dbody"><p>Cross-Site Scripting injects script into a page that runs with the user's privileges. For APIs: return JSON (not HTML), set correct <code>Content-Type</code>, encode output in any rendered view, add a Content-Security-Policy, and keep tokens out of <code>localStorage</code> when possible.</p></div></details>
+    <details class="qa"><summary>SQL Injection</summary><div class="dbody">
+      <p>Untrusted input changes the meaning of a query. Always use parameters (EF Core LINQ, <code>FromSqlInterpolated</code>, Dapper parameters); never concatenate strings into SQL.</p>
+      <pre data-lang="csharp" data-file="SqlInjection.cs">// Vulnerable
+db.Database.ExecuteSqlRaw("SELECT * FROM Users WHERE Name = '" + name + "'");
+// Safe: parameterised
+var users = await db.Users.FromSqlInterpolated($"SELECT * FROM Users WHERE Name = {name}").ToListAsync();</pre>
+    </div></details>
+    <details class="qa"><summary>Input Validation</summary><div class="dbody"><p>Treat all input as hostile: validate type, length, range and format server-side, use allow-lists, limit body and upload size, and never trust IDs from the client without checking the caller owns the resource (object-level authorization).</p></div></details>
+    <details class="qa"><summary>API Keys</summary><div class="dbody"><p>A simple shared secret sent in a header (<code>X-Api-Key</code>) to identify a calling <i>application</i>. Store hashed, support rotation and scopes, and send only over HTTPS. Good for server-to-server; not for identifying end users.</p></div></details>
+    <details class="qa"><summary>Secrets Management</summary><div class="dbody"><p>Keep keys and connection strings in user secrets (dev), environment variables, or a vault (Key Vault, Secrets Manager), ideally with managed identity. Never commit them or log them; rotate regularly.</p></div></details>
+
+    <details class="qa"><summary>Rate Limiting</summary><div class="dbody">
+      <p>Caps request rates to protect against abuse and overload; reject extra calls with <code>429</code> and <code>Retry-After</code>. Built-in middleware (.NET 7+) offers fixed window, sliding window, token bucket and concurrency limiters, partitionable by user or IP.</p>
+      <pre data-lang="csharp" data-file="RateLimit.cs">builder.Services.AddRateLimiter(o =&gt;
+{
+    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    o.AddFixedWindowLimiter("api", w =&gt; { w.PermitLimit = 100; w.Window = TimeSpan.FromMinutes(1); w.QueueLimit = 0; });
+});
+app.UseRateLimiter();
+app.MapControllers().RequireRateLimiting("api");</pre>
+    </div></details>
+
+    <details class="qa"><summary>Authentication vs API Key</summary><div class="dbody">
+      <div class="tblwrap"><table><tr><th></th><th>Token authentication (JWT/OAuth)</th><th>API key</th></tr>
+        <tr><td>Identifies</td><td>A user and/or app, with claims</td><td>An application only</td></tr>
+        <tr><td>Lifetime</td><td>Short, expiring, refreshable</td><td>Long-lived until rotated</td></tr>
+        <tr><td>Permissions</td><td>Fine-grained scopes/roles</td><td>Coarse, per key</td></tr>
+        <tr><td>Best for</td><td>User-facing and delegated access</td><td>Simple server-to-server, usage metering</td></tr></table></div>
+    </div></details>
+
+    <details class="qa"><summary>Secure HTTP Headers</summary><div class="dbody">
+      <p>Add <code>Strict-Transport-Security</code>, <code>X-Content-Type-Options: nosniff</code>, <code>Content-Security-Policy</code>, <code>X-Frame-Options</code>/<code>frame-ancestors</code>, <code>Referrer-Policy</code>, and remove <code>Server</code>/<code>X-Powered-By</code> banners.</p>
+      <pre data-lang="csharp" data-file="Headers.cs">app.Use(async (ctx, next) =&gt;
+{
+    ctx.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    ctx.Response.Headers["Referrer-Policy"] = "no-referrer";
+    ctx.Response.Headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'";
+    await next(ctx);
+});</pre>
+    </div></details>
+  </section>
+
+  <div class="part-title">Part 5 &mdash; Error handling and API design</div>
+
+  <section class="topic" id="errors" data-nav="Exception handling" data-group="5 · Errors & design" data-level="i">
+    <h2>Exception handling <span class="badge i">Mid</span></h2>
+
+    <details class="qa"><summary>Exception Handling in Web API</summary><div class="dbody"><p>Goal: every failure returns a consistent, safe, machine-readable response with the right status code, while the full detail goes to logs. Handle expected failures explicitly (return <code>NotFound</code>, validation errors) and use a global handler for the unexpected.</p></div></details>
+    <details class="qa"><summary>try-catch</summary><div class="dbody"><p>Use locally only to add value: translate a lower-level exception to a domain one, retry, compensate. Do not wrap every action in try/catch or catch <code>Exception</code> and return 200.</p></div></details>
+    <details class="qa"><summary>Global Exception Handling</summary><div class="dbody">
+      <p>One place maps exceptions to responses (<code>IExceptionHandler</code> in .NET 8, or middleware).</p>
+      <pre data-lang="csharp" data-file="ExceptionHandler.cs">public class ApiExceptionHandler(ILogger&lt;ApiExceptionHandler&gt; log, IProblemDetailsService pds) : IExceptionHandler
+{
+    public async ValueTask&lt;bool&gt; TryHandleAsync(HttpContext ctx, Exception ex, CancellationToken ct)
+    {
+        var (status, title) = ex switch
+        {
+            NotFoundException   =&gt; (404, "Resource not found"),
+            ConflictException   =&gt; (409, "Conflict"),
+            ValidationException =&gt; (400, "Validation failed"),
+            _                   =&gt; (500, "An unexpected error occurred")
+        };
+        if (status == 500) log.LogError(ex, "Unhandled exception"); else log.LogWarning(ex, "Handled: {Title}", title);
+        ctx.Response.StatusCode = status;
+        return await pds.TryWriteAsync(new() { HttpContext = ctx, ProblemDetails = { Status = status, Title = title } });
+    }
+}
+builder.Services.AddExceptionHandler&lt;ApiExceptionHandler&gt;();
+builder.Services.AddProblemDetails();
+app.UseExceptionHandler();</pre>
+    </div></details>
+    <details class="qa"><summary>Exception Handling Middleware</summary><div class="dbody"><p>The pre-.NET 8 way: a custom middleware with <code>try { await next(ctx); } catch { ... }</code> writing the response. Equivalent in effect; <code>IExceptionHandler</code> is the cleaner built-in option.</p></div></details>
+    <details class="qa"><summary>Custom Exceptions</summary><div class="dbody"><p>Domain-specific exceptions (<code>NotFoundException</code>, <code>ConflictException</code>, <code>BusinessRuleException</code>) let services signal failures without knowing HTTP; the handler maps them to status codes. For frequent, expected outcomes consider a <code>Result&lt;T&gt;</code> type instead of exceptions for performance and clarity.</p></div></details>
+
+    <details class="qa"><summary>ProblemDetails</summary><div class="dbody">
+      <p>The RFC 7807/9457 standard JSON error shape (<code>application/problem+json</code>) with <code>type</code>, <code>title</code>, <code>status</code>, <code>detail</code>, <code>instance</code> and extensions such as <code>traceId</code>.</p>
+      <pre data-lang="json" data-file="Response">{
+  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+  "title": "Not Found",
+  "status": 404,
+  "detail": "Order 42 does not exist",
+  "traceId": "00-8f3a...-01"
+}</pre>
+    </div></details>
+    <details class="qa"><summary>HTTP Error Responses</summary><div class="dbody"><p>Pick the right code (400 malformed, 401 unauthenticated, 403 forbidden, 404 missing, 409 conflict, 422 semantic error, 429 throttled, 500 unexpected), return a body clients can parse, and never leak stack traces or SQL in production.</p></div></details>
+    <details class="qa"><summary>Validation Errors</summary><div class="dbody">
+      <p><code>[ApiController]</code> returns <code>ValidationProblemDetails</code> with an <code>errors</code> dictionary of field to messages.</p>
+      <pre data-lang="json" data-file="400 response">{
+  "title": "One or more validation errors occurred.",
+  "status": 400,
+  "errors": { "Name": ["The Name field is required."], "Price": ["Price must be between 0.01 and 100000."] }
+}</pre>
+    </div></details>
+    <details class="qa"><summary>Logging Exceptions</summary><div class="dbody"><p>Log the exception object once, at the boundary that handles it, with context (<code>log.LogError(ex, "Failed {OrderId}", id)</code>). Do not log and rethrow at every layer (duplicate noise). Include the <code>traceId</code> in the response so support can find the log entry.</p></div></details>
+  </section>
+
+  <section class="topic" id="design" data-nav="API design" data-group="5 · Errors & design" data-level="i">
+    <h2>API design <span class="badge i">Mid</span></h2>
+
+    <details class="qa"><summary>DTO</summary><div class="dbody"><p>A <b>Data Transfer Object</b> is a class shaped for the API contract, separate from the database entity. It controls exactly what is exposed or accepted.</p></div></details>
+    <details class="qa"><summary>Entity vs DTO</summary><div class="dbody">
+      <p>An <b>entity</b> models the database; a <b>DTO</b> models the API. Returning entities leaks internal fields (password hashes), causes serialisation cycles, ties clients to the schema and invites over-posting (mass assignment).</p>
+      <div class="tblwrap"><table><tr><th></th><th>Entity</th><th>DTO</th></tr>
+        <tr><td>Purpose</td><td>Persistence</td><td>Transport contract</td></tr>
+        <tr><td>Contains</td><td>All columns, navigations</td><td>Only needed fields</td></tr>
+        <tr><td>Changes with</td><td>Schema</td><td>API version</td></tr></table></div>
+    </div></details>
+    <details class="qa"><summary>Request Models</summary><div class="dbody"><p>Input DTOs per operation (<code>CreateProductRequest</code>, <code>UpdateProductRequest</code>) with validation attributes; they do not include server-owned fields like <code>Id</code> or <code>CreatedAt</code>.</p></div></details>
+    <details class="qa"><summary>Response Models</summary><div class="dbody"><p>Output DTOs shaped for the client; can be flattened or computed. Prefer immutable records.</p>
+      <pre data-lang="csharp" data-file="Dtos.cs">public record CreateProductRequest([Required] string Name, [Range(0.01, 100000)] decimal Price);
+public record ProductResponse(int Id, string Name, decimal Price, string Category);</pre></div></details>
+    <details class="qa"><summary>Mapping</summary><div class="dbody"><p>Convert entity &harr; DTO by hand, with a mapper library, or in the query via <code>Select</code> projection (best for reads: only the needed columns are fetched).</p></div></details>
+    <details class="qa"><summary>AutoMapper</summary><div class="dbody">
+      <p>A convention-based object mapper. It saves boilerplate but hides logic, can fail at run time on misconfigured maps, and is no longer free for commercial use in recent versions. Alternatives: Mapperly (source-generated), Mapster, or plain manual mapping. Do not use it inside <code>IQueryable</code> without <code>ProjectTo</code>.</p>
+      <pre data-lang="csharp" data-file="AutoMapper.cs">public class ProductProfile : Profile
+{ public ProductProfile() =&gt; CreateMap&lt;Product, ProductResponse&gt;().ForMember(d =&gt; d.Category, o =&gt; o.MapFrom(s =&gt; s.Category.Name)); }
+var dto = mapper.Map&lt;ProductResponse&gt;(product);
+var list = await db.Products.ProjectTo&lt;ProductResponse&gt;(mapper.ConfigurationProvider).ToListAsync(ct);</pre>
+    </div></details>
+    <details class="qa"><summary>Repository Pattern</summary><div class="dbody"><p>An abstraction for data access. Useful when you want to hide the ORM, centralise queries or fake data in tests; with EF Core a thin repository or query objects per aggregate works better than a generic <code>IRepository&lt;T&gt;</code>.</p></div></details>
+    <details class="qa"><summary>Service Layer</summary><div class="dbody"><p>Holds business logic between controllers and data access, working with domain types and returning results or throwing domain exceptions, with no <code>HttpContext</code> dependency. Controllers translate between HTTP and services.</p></div></details>
+    <details class="qa"><summary>Separation of Concerns</summary><div class="dbody"><p>Each layer has one job: controller (HTTP), service (rules), repository/DbContext (persistence), DTOs (contracts). Typical flow: <code>Controller &rarr; Service &rarr; Repository / DbContext &rarr; DB</code>.</p></div></details>
+    <details class="qa"><summary>SOLID Principles in Web API</summary><div class="dbody">
+      <ul>
+        <li><b>S</b>: thin controllers, one service per use-case area.</li>
+        <li><b>O</b>: add behaviour by new implementations/strategies and decorators, not edits to <code>if</code> chains.</li>
+        <li><b>L</b>: any <code>IPaymentGateway</code> can replace another without breaking callers.</li>
+        <li><b>I</b>: small interfaces (<code>IProductReader</code>, <code>IProductWriter</code>).</li>
+        <li><b>D</b>: controllers depend on service interfaces injected by DI.</li>
+      </ul>
+    </div></details>
+
+    <details class="qa"><summary>API Versioning</summary><div class="dbody">
+      <p>Lets you evolve contracts without breaking existing clients. Options: <b>URL segment</b> (<code>/api/v2/orders</code>, most visible), <b>header</b> (<code>X-Api-Version</code>), <b>query</b> (<code>?api-version=2</code>), or media type. Use <code>Asp.Versioning</code>, make only additive changes within a version, and deprecate with notice.</p>
+      <pre data-lang="csharp" data-file="Versioning.cs">builder.Services.AddApiVersioning(o =&gt; { o.DefaultApiVersion = new ApiVersion(1, 0); o.AssumeDefaultVersionWhenUnspecified = true; o.ReportApiVersions = true; })
+                .AddMvc();
+
+[ApiVersion("2.0")]
+[Route("api/v{version:apiVersion}/orders")]
+public class OrdersV2Controller : ControllerBase { }</pre>
+    </div></details>
+
+    <details class="qa"><summary>Pagination</summary><div class="dbody">
+      <p>Never return unbounded lists. <b>Offset</b> (<code>?page=2&amp;pageSize=20</code>): simple, but slow on deep pages and unstable if data changes. <b>Keyset/cursor</b> (<code>?after=1042</code>): fast and stable for large or live data. Always apply a deterministic <code>OrderBy</code>, cap <code>pageSize</code>, and return totals or links.</p>
+      <pre data-lang="csharp" data-file="Paging.cs">public record PagedResult&lt;T&gt;(IReadOnlyList&lt;T&gt; Items, int Page, int PageSize, int Total);
+
+var query = db.Products.AsNoTracking().Where(p =&gt; p.Active);
+var total = await query.CountAsync(ct);
+var items = await query.OrderBy(p =&gt; p.Id).Skip((page - 1) * pageSize).Take(pageSize)
+                       .Select(p =&gt; new ProductResponse(p.Id, p.Name, p.Price, p.Category.Name)).ToListAsync(ct);
+return new PagedResult&lt;ProductResponse&gt;(items, page, pageSize, total);</pre>
+    </div></details>
+    <details class="qa"><summary>Filtering</summary><div class="dbody"><p>Query parameters narrow a collection (<code>?category=books&amp;minPrice=10</code>). Build the <code>IQueryable</code> conditionally and allow only whitelisted fields.</p></div></details>
+    <details class="qa"><summary>Sorting</summary><div class="dbody"><p><code>?sort=price,-name</code> (minus = descending). Map the requested field through an allow-list to a real property; never build SQL or expressions from raw input.</p></div></details>
+    <details class="qa"><summary>Searching</summary><div class="dbody"><p>Simple <code>?q=</code> with <code>Contains</code> (becomes <code>LIKE</code>), or full-text search (SQL full-text, Elasticsearch, Azure AI Search) for relevance and speed on large data.</p></div></details>
+    <details class="qa"><summary>Partial Updates</summary><div class="dbody"><p>Use PATCH so clients send only changed fields, avoiding lost updates from a stale full PUT. Options: a DTO of nullable properties, or JSON Patch.</p></div></details>
+    <details class="qa"><summary>PATCH</summary><div class="dbody"><p>Applies a delta to a resource, not a replacement. Return the updated resource or <code>204</code>.</p></div></details>
+    <details class="qa"><summary>JSON Patch</summary><div class="dbody">
+      <p>RFC 6902 list of operations (<code>add, remove, replace, move, copy, test</code>) applied to a document. Supported by <code>Microsoft.AspNetCore.JsonPatch</code> with Newtonsoft; validate and never allow patching sensitive fields.</p>
+      <pre data-lang="json" data-file="PATCH body">[ { "op": "replace", "path": "/price", "value": 19.99 },
+  { "op": "remove",  "path": "/discontinuedDate" } ]</pre>
+      <pre data-lang="csharp" data-file="Patch.cs">[HttpPatch("{id}")]
+public async Task&lt;IActionResult&gt; Patch(int id, JsonPatchDocument&lt;ProductUpdateDto&gt; patch)
+{
+    var entity = await db.Products.FindAsync(id); if (entity is null) return NotFound();
+    var dto = mapper.Map&lt;ProductUpdateDto&gt;(entity);
+    patch.ApplyTo(dto, ModelState);
+    if (!TryValidateModel(dto)) return ValidationProblem(ModelState);
+    mapper.Map(dto, entity); await db.SaveChangesAsync(); return NoContent();
+}</pre>
+    </div></details>
+    <details class="qa"><summary>HATEOAS</summary><div class="dbody"><p>Responses include links to related actions (<code>self</code>, <code>next</code>, <code>cancel</code>) so clients discover the API dynamically: the final level of the Richardson maturity model. Rare in practice because it adds payload and client complexity.</p></div></details>
+    <details class="qa"><summary>Content Negotiation</summary><div class="dbody"><p>The server chooses the response format from the <code>Accept</code> header using registered output formatters (JSON by default; add XML with <code>AddXmlSerializerFormatters</code>). With <code>ReturnHttpNotAcceptable = true</code> unsupported formats get <code>406</code>.</p></div></details>
+  </section>
+
+  <div class="part-title">Part 6 &mdash; Entity Framework Core with Web API</div>
+
+  <section class="topic" id="efcore" data-nav="EF Core in a Web API" data-group="6 · EF Core" data-level="i">
+    <h2>EF Core in a Web API <span class="badge i">Mid</span></h2>
+
+    <details class="qa"><summary>EF Core</summary><div class="dbody"><p>The ORM that maps C# entities to tables and translates LINQ to SQL. In a Web API it is accessed through a scoped <code>DbContext</code> from the service or repository layer.</p></div></details>
+    <details class="qa"><summary>DbContext</summary><div class="dbody"><p>One unit of work per request; not thread-safe, so never run parallel queries on the same instance. Configure entities in <code>OnModelCreating</code> or <code>IEntityTypeConfiguration&lt;T&gt;</code> classes.</p></div></details>
+    <details class="qa"><summary>DbSet</summary><div class="dbody"><p>The queryable set of one entity type: <code>db.Products</code>.</p></div></details>
+    <details class="qa"><summary>Dependency Injection with DbContext</summary><div class="dbody">
+      <pre data-lang="csharp" data-file="DbSetup.cs">builder.Services.AddDbContext&lt;AppDbContext&gt;(o =&gt;
+    o.UseSqlServer(builder.Configuration.GetConnectionString("Default"),
+                   sql =&gt; sql.EnableRetryOnFailure()));       // transient-fault resilience
+
+public class ProductService(AppDbContext db) { /* scoped, injected per request */ }</pre>
+    </div></details>
+    <details class="qa"><summary>LINQ Queries</summary><div class="dbody"><p>Write queries in C#; EF Core translates them. Prefer <code>Select</code> projections into DTOs so only needed columns are read. Use <code>ToQueryString()</code> to see the SQL.</p></div></details>
+    <details class="qa"><summary>IQueryable</summary><div class="dbody"><p>A deferred query that still runs in the database; keep composing filters, sorting and paging on it, then materialise once.</p></div></details>
+    <details class="qa"><summary>IEnumerable</summary><div class="dbody"><p>In-memory sequence. Once you convert to it (or call <code>ToList</code>), further LINQ runs in the app, not in SQL; do it only after filtering and paging.</p></div></details>
+    <details class="qa"><summary>Async Database Operations</summary><div class="dbody"><p>Use the <code>...Async</code> methods so threads are released during I/O and pass the <code>CancellationToken</code>. Do not wrap sync calls in <code>Task.Run</code>.</p></div></details>
+    <details class="qa"><summary>ToListAsync</summary><div class="dbody"><p>Executes the query and returns all rows as a <code>List&lt;T&gt;</code>. Always limit the set first (paging).</p></div></details>
+    <details class="qa"><summary>FirstOrDefaultAsync</summary><div class="dbody"><p>First match or <code>null</code>; no uniqueness check (use <code>OrderBy</code> for determinism). Adds <code>TOP 1</code>.</p></div></details>
+    <details class="qa"><summary>SingleOrDefaultAsync</summary><div class="dbody"><p>The only match or <code>null</code>; throws if more than one. Use when uniqueness is an invariant. Slightly more data fetched (<code>TOP 2</code>).</p></div></details>
+    <details class="qa"><summary>FindAsync</summary><div class="dbody"><p>Looks up by primary key and checks the change tracker first, so it may avoid a database call. Does not support <code>Include</code> or <code>AsNoTracking</code>.</p></div></details>
+    <details class="qa"><summary>SaveChangesAsync</summary><div class="dbody"><p>Persists all tracked changes in one transaction and returns the number of rows affected. Call it once per unit of work.</p></div></details>
+    <details class="qa"><summary>Add / AddAsync</summary><div class="dbody"><p>Marks an entity as Added. <code>Add</code> is enough in almost all cases (<code>AddAsync</code> only matters for special value generators). Nothing is inserted until <code>SaveChangesAsync</code>.</p></div></details>
+    <details class="qa"><summary>Update</summary><div class="dbody"><p>Marks the entity (all properties) as Modified. If you loaded the entity with tracking, just change the properties and save; EF updates only the changed columns.</p></div></details>
+    <details class="qa"><summary>Remove</summary><div class="dbody"><p>Marks the entity as Deleted; cascade rules apply to dependents. For many rows use <code>ExecuteDeleteAsync</code>.</p></div></details>
+
+    <details class="qa"><summary>Change Tracking</summary><div class="dbody"><p>The context watches loaded entities to detect changes and generate SQL. It costs memory and time, so disable it for read-only queries.</p></div></details>
+    <details class="qa"><summary>AsNoTracking</summary><div class="dbody"><p>Faster, lighter reads for GET endpoints. Entities returned are not saved by <code>SaveChanges</code>.</p></div></details>
+
+    <details class="qa"><summary>Relationships</summary><div class="dbody">
+      <p>Configured by conventions, data annotations or the fluent API with a foreign key and navigation properties.</p>
+      <pre data-lang="csharp" data-file="Relationships.cs">modelBuilder.Entity&lt;Order&gt;().HasOne(o =&gt; o.Customer).WithMany(c =&gt; c.Orders).HasForeignKey(o =&gt; o.CustomerId).OnDelete(DeleteBehavior.Restrict);
+modelBuilder.Entity&lt;Student&gt;().HasMany(s =&gt; s.Courses).WithMany(c =&gt; c.Students);        // many-to-many (skip navigation)
+modelBuilder.Entity&lt;User&gt;().HasOne(u =&gt; u.Profile).WithOne(p =&gt; p.User).HasForeignKey&lt;Profile&gt;(p =&gt; p.UserId);</pre>
+    </div></details>
+    <details class="qa"><summary>One-to-One</summary><div class="dbody"><p>Each row relates to at most one row in the other table (User &harr; Profile). The dependent holds a unique foreign key.</p></div></details>
+    <details class="qa"><summary>One-to-Many</summary><div class="dbody"><p>The most common: one Customer, many Orders. The "many" side holds the foreign key.</p></div></details>
+    <details class="qa"><summary>Many-to-Many</summary><div class="dbody"><p>Students and Courses. EF Core 5+ creates the join table for you with skip navigations; use an explicit join entity if it carries data (enrolment date).</p></div></details>
+    <details class="qa"><summary>Include / ThenInclude</summary><div class="dbody"><p>Eager-load related data, then nested data. For APIs prefer projection to a DTO; if you use Include on collections consider <code>AsSplitQuery</code> to avoid cartesian explosion.</p></div></details>
+    <details class="qa"><summary>Transactions</summary><div class="dbody"><p>Each <code>SaveChanges</code> is atomic. Use <code>BeginTransactionAsync</code> for multi-step work across several saves, and <code>TransactionScope</code> only when spanning resources. Keep them short to limit locking.</p></div></details>
+    <details class="qa"><summary>Migrations</summary><div class="dbody"><p>Versioned schema changes (<code>dotnet ef migrations add</code>, <code>database update</code>). Review them, apply in CD via script or bundle, and avoid applying on app startup when you run several instances.</p></div></details>
+
+    <details class="qa"><summary>Optimistic Concurrency</summary><div class="dbody">
+      <p>Detect that someone else changed a row since you read it, without locking. Add a <code>rowversion</code> concurrency token; if it differs on save EF throws <code>DbUpdateConcurrencyException</code>, and the API returns <code>409</code> (or <code>412</code> with ETag / <code>If-Match</code>).</p>
+      <pre data-lang="csharp" data-file="Concurrency.cs">public class Product { public int Id { get; set; } [Timestamp] public byte[] RowVersion { get; set; } = []; }
+
+try { await db.SaveChangesAsync(ct); }
+catch (DbUpdateConcurrencyException) { return Conflict("The record was modified by another user."); }</pre>
+    </div></details>
+
+    <details class="qa"><summary>N+1 Query Problem</summary><div class="dbody">
+      <p>One query loads N parents, then N more queries load each parent's children, giving N+1 round trips. Common with lazy loading or looping over navigations. Fix with <code>Include</code>, a projection, or one batched query.</p>
+      <pre data-lang="csharp" data-file="NPlusOne.cs">// N+1: one query for orders, then one per order for lines
+foreach (var o in await db.Orders.ToListAsync()) total += o.Lines.Count;   // lazy loading triggers queries
+
+// Fixed: single query
+var counts = await db.Orders.Select(o =&gt; new { o.Id, Lines = o.Lines.Count }).ToListAsync();</pre>
+    </div></details>
+
+    <details class="qa"><summary>EF Core Performance</summary><div class="dbody">
+      <ul>
+        <li><code>AsNoTracking</code> + projection for reads; select only needed columns.</li>
+        <li>Page every list; index filter/sort columns; inspect execution plans.</li>
+        <li>Avoid N+1, avoid client-side evaluation, batch writes, use <code>ExecuteUpdate/Delete</code> for bulk.</li>
+        <li>Compiled queries, <code>AddDbContextPool</code>, split queries for big includes.</li>
+        <li>Log slow queries and watch for connection leaks.</li>
+      </ul>
+    </div></details>
+  </section>
+
+  <div class="part-title">Part 7 &mdash; Performance, documentation and testing</div>
+
+  <section class="topic" id="performance" data-nav="API performance" data-group="7 · Performance, docs & testing" data-level="i">
+    <h2>API performance <span class="badge i">Mid</span></h2>
+
+    <details class="qa"><summary>API Performance</summary><div class="dbody"><p>Measure first (Application Insights, <code>dotnet-counters</code>, load tests with k6/NBomber), then fix the biggest cost, usually the database, not the framework. Order of impact: query design and indexes, round trips, payload size, caching, then code micro-optimisation.</p></div></details>
+    <details class="qa"><summary>Async APIs</summary><div class="dbody"><p>Async I/O keeps threads free so the server handles more concurrent requests; avoid blocking calls (<code>.Result</code>, <code>.Wait()</code>, <code>Thread.Sleep</code>) which cause thread-pool starvation.</p></div></details>
+    <details class="qa"><summary>Response Caching</summary><div class="dbody"><p>HTTP caching driven by <code>Cache-Control</code> headers (<code>[ResponseCache(Duration = 60)]</code> + <code>UseResponseCaching</code>) so browsers, CDNs and proxies reuse responses. Only for safe, shareable GET responses; add <code>ETag</code> for revalidation.</p></div></details>
+    <details class="qa"><summary>Output Caching</summary><div class="dbody">
+      <p>Server-side cache of generated responses (.NET 7+), independent of client headers, with tags for invalidation.</p>
+      <pre data-lang="csharp" data-file="OutputCache.cs">builder.Services.AddOutputCache(o =&gt; o.AddPolicy("products", p =&gt; p.Expire(TimeSpan.FromSeconds(30)).Tag("products")));
+app.UseOutputCache();
+app.MapGet("/products", GetProducts).CacheOutput("products");
+await cacheStore.EvictByTagAsync("products", ct);       // invalidate after a write</pre>
+    </div></details>
+    <details class="qa"><summary>In-Memory Caching</summary><div class="dbody"><p><code>IMemoryCache</code> for hot reference data on one node; set expiration and size limits, and remember it is per instance.</p></div></details>
+    <details class="qa"><summary>Distributed Caching</summary><div class="dbody"><p><code>IDistributedCache</code> shared by all instances (Redis); pay serialisation and network cost for consistency across a scaled-out API. <code>HybridCache</code> (.NET 9) layers memory over distributed.</p></div></details>
+    <details class="qa"><summary>Redis</summary><div class="dbody"><p>An in-memory data store used for distributed cache, rate-limit counters, locks and pub/sub (SignalR backplane). Always set expirations and handle misses (cache-aside pattern).</p></div></details>
+    <details class="qa"><summary>Response Compression</summary><div class="dbody"><p>Gzip or Brotli shrink JSON payloads. <code>AddResponseCompression</code> + <code>UseResponseCompression</code>, or better, do it at the reverse proxy. Avoid compressing HTTPS responses containing secrets that mix with attacker input (BREACH).</p></div></details>
+    <details class="qa"><summary>Pagination</summary><div class="dbody"><p>The easiest performance win for list endpoints; bound page size and use keyset paging for deep data.</p></div></details>
+    <details class="qa"><summary>Database Query Optimization</summary><div class="dbody"><p>Check execution plans, add covering indexes, avoid <code>SELECT *</code> and functions on indexed columns, reduce round trips, and consider read replicas or CQRS read models.</p></div></details>
+    <details class="qa"><summary>AsNoTracking</summary><div class="dbody"><p>Use on every read-only query.</p></div></details>
+    <details class="qa"><summary>Connection Pooling</summary><div class="dbody"><p>Reuses physical database connections; dispose contexts promptly and keep <code>Max Pool Size</code> aligned with database limits.</p></div></details>
+    <details class="qa"><summary>Rate Limiting</summary><div class="dbody"><p>Protects performance for everyone by throttling heavy callers (see Security).</p></div></details>
+  </section>
+
+  <section class="topic" id="docs" data-nav="API documentation" data-group="7 · Performance, docs & testing" data-level="b">
+    <h2>API documentation <span class="badge b">Basic</span></h2>
+
+    <details class="qa"><summary>Swagger</summary><div class="dbody"><p>Tooling around the OpenAPI specification: generate the spec from your code (Swashbuckle, NSwag), browse it in Swagger UI, and generate client SDKs.</p></div></details>
+    <details class="qa"><summary>OpenAPI</summary><div class="dbody"><p>A language-neutral JSON/YAML description of an HTTP API (paths, parameters, schemas, security). It is the contract for docs, code generation, mocks and contract testing. .NET 9 ships built-in generation via <code>AddOpenApi</code>.</p></div></details>
+    <details class="qa"><summary>Swagger UI</summary><div class="dbody">
+      <p>Interactive browser page to read and try endpoints, including a Bearer-token "Authorize" button. Enable it in Development (or protect it) rather than leaving it open in production.</p>
+      <pre data-lang="csharp" data-file="Swagger.cs">builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(c =&gt;
+{
+    c.SwaggerDoc("v1", new OpenApiInfo { Title = "Shop API", Version = "v1" });
+    c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme { Type = SecuritySchemeType.Http, Scheme = "bearer", BearerFormat = "JWT" });
+    c.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, "ShopApi.xml"));
+});
+if (app.Environment.IsDevelopment()) { app.UseSwagger(); app.UseSwaggerUI(); }</pre>
+    </div></details>
+    <details class="qa"><summary>API Documentation</summary><div class="dbody"><p>Good docs cover purpose, auth, examples, error formats, rate limits and versioning/changelog. Use <code>[ProducesResponseType]</code>, XML comments and examples so the OpenAPI output is accurate.</p></div></details>
+    <details class="qa"><summary>XML Comments</summary><div class="dbody">
+      <p>Enable <code>&lt;GenerateDocumentationFile&gt;true&lt;/GenerateDocumentationFile&gt;</code>, write <code>///</code> comments, and Swagger shows them as summaries.</p>
+      <pre data-lang="csharp" data-file="XmlDocs.cs">/// &lt;summary&gt;Gets a product by id.&lt;/summary&gt;
+/// &lt;param name="id"&gt;Product identifier&lt;/param&gt;
+/// &lt;response code="404"&gt;No product with this id&lt;/response&gt;
+[HttpGet("{id:int}")]
+public Task&lt;ActionResult&lt;ProductResponse&gt;&gt; Get(int id) =&gt; throw new NotImplementedException();</pre>
+    </div></details>
+  </section>
+
+  <section class="topic" id="testing" data-nav="Testing" data-group="7 · Performance, docs & testing" data-level="i">
+    <h2>Testing <span class="badge i">Mid</span></h2>
+
+    <details class="qa"><summary>Unit Testing Web APIs</summary><div class="dbody"><p>Test controllers and services in isolation: fast, no network or database. Follow Arrange-Act-Assert and assert on the returned result type and values.</p></div></details>
+    <details class="qa"><summary>Integration Testing</summary><div class="dbody"><p>Run the real pipeline (routing, auth, serialisation, validation, EF) against a test database or container to catch wiring problems unit tests miss. Fewer, slower, higher value.</p></div></details>
+    <details class="qa"><summary>xUnit</summary><div class="dbody"><p>The most common .NET test framework: <code>[Fact]</code>, <code>[Theory]</code> + <code>[InlineData]</code>, constructor-per-test isolation, <code>IClassFixture</code> for shared setup.</p></div></details>
+    <details class="qa"><summary>NUnit</summary><div class="dbody"><p>Mature alternative: <code>[Test]</code>, <code>[TestCase]</code>, <code>[SetUp]</code>, constraint-model asserts (<code>Assert.That</code>).</p></div></details>
+    <details class="qa"><summary>MSTest</summary><div class="dbody"><p>Microsoft's framework: <code>[TestMethod]</code>, <code>[DataRow]</code>, <code>[TestInitialize]</code>; integrates tightly with Visual Studio and Azure DevOps.</p></div></details>
+    <details class="qa"><summary>Mocking</summary><div class="dbody"><p>Substitute dependencies to isolate the subject and verify interactions. Mock at boundaries you own; prefer fakes or a real test database for data access.</p></div></details>
+    <details class="qa"><summary>Moq</summary><div class="dbody"><p>Popular mocking library using <code>Setup</code>, <code>Returns</code> and <code>Verify</code>. NSubstitute is a similar, lighter-syntax alternative.</p></div></details>
+    <details class="qa"><summary>Controller Testing</summary><div class="dbody">
+      <pre data-lang="csharp" data-file="ControllerTests.cs">public class ProductsControllerTests
+{
+    [Fact]
+    public async Task Get_Unknown_ReturnsNotFound()
+    {
+        var svc = new Mock&lt;IProductService&gt;();
+        svc.Setup(s =&gt; s.GetAsync(99, It.IsAny&lt;CancellationToken&gt;())).ReturnsAsync((ProductResponse?)null);
+        var controller = new ProductsController(svc.Object, NullLogger&lt;ProductsController&gt;.Instance);
+
+        var result = await controller.Get(99, CancellationToken.None);
+
+        Assert.IsType&lt;NotFoundResult&gt;(result.Result);
+    }
+}</pre>
+    </div></details>
+    <details class="qa"><summary>Service Layer Testing</summary><div class="dbody"><p>Test business rules with fake repositories or an in-memory SQLite database; assert domain outcomes and thrown domain exceptions, not HTTP codes.</p></div></details>
+    <details class="qa"><summary>WebApplicationFactory</summary><div class="dbody">
+      <p>Boots the whole app in memory for tests (<code>Microsoft.AspNetCore.Mvc.Testing</code>). Override services (swap the DB, fake an external API, add a test auth scheme) in <code>WithWebHostBuilder</code>.</p>
+      <pre data-lang="csharp" data-file="ApiTests.cs">public class ProductsApiTests(WebApplicationFactory&lt;Program&gt; factory) : IClassFixture&lt;WebApplicationFactory&lt;Program&gt;&gt;
+{
+    private readonly HttpClient _client = factory.WithWebHostBuilder(b =&gt; b.ConfigureServices(s =&gt;
+    {
+        s.RemoveAll&lt;DbContextOptions&lt;AppDbContext&gt;&gt;();
+        s.AddDbContext&lt;AppDbContext&gt;(o =&gt; o.UseSqlite("DataSource=:memory:"));
+    })).CreateClient();
+
+    [Fact]
+    public async Task GetProducts_ReturnsOk()
+    {
+        var res = await _client.GetAsync("/api/products");
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+    }
+}
+// Program.cs: public partial class Program { }</pre>
+    </div></details>
+    <details class="qa"><summary>TestServer</summary><div class="dbody"><p>The in-memory web server <code>WebApplicationFactory</code> uses under the hood: requests go straight into the pipeline with no sockets. Use it directly for custom test hosts.</p></div></details>
+  </section>
+
+  <section class="topic" id="observability" data-nav="Logging and monitoring" data-group="7 · Performance, docs & testing" data-level="i">
+    <h2>Logging and monitoring <span class="badge i">Mid</span></h2>
+
+    <details class="qa"><summary>ILogger</summary><div class="dbody"><p>Inject <code>ILogger&lt;T&gt;</code>; use message templates with named placeholders and pass exceptions as the first argument.</p></div></details>
+    <details class="qa"><summary>Structured Logging</summary><div class="dbody"><p>Logs are records with named properties (<code>{OrderId}</code>), not just text, so they can be filtered and aggregated in Seq, Elasticsearch or Application Insights. Never log secrets or personal data.</p></div></details>
+    <details class="qa"><summary>Log Levels</summary><div class="dbody"><p><code>Trace</code> &lt; <code>Debug</code> &lt; <code>Information</code> &lt; <code>Warning</code> &lt; <code>Error</code> &lt; <code>Critical</code>. Production default is Information or Warning; use Debug/Trace only temporarily. Set per-namespace levels in configuration.</p></div></details>
+    <details class="qa"><summary>Serilog</summary><div class="dbody">
+      <p>A popular structured-logging library with sinks (console, file, Seq, Elasticsearch, App Insights) and enrichers, plugged into <code>ILogger</code>.</p>
+      <pre data-lang="csharp" data-file="Serilog.cs">builder.Host.UseSerilog((ctx, lc) =&gt; lc.ReadFrom.Configuration(ctx.Configuration).Enrich.FromLogContext().WriteTo.Console());
+app.UseSerilogRequestLogging();     // one summary line per request</pre>
+    </div></details>
+    <details class="qa"><summary>Application Insights</summary><div class="dbody"><p>Azure Monitor's APM: requests, dependencies, exceptions, traces, metrics, live metrics and distributed tracing, enabled with the Azure Monitor OpenTelemetry distro or the SDK.</p></div></details>
+    <details class="qa"><summary>Health Checks</summary><div class="dbody"><p><code>AddHealthChecks()</code> + <code>MapHealthChecks("/health")</code> report liveness and readiness (DB, cache, downstream APIs) to load balancers and orchestrators.</p></div></details>
+    <details class="qa"><summary>Request Logging</summary><div class="dbody"><p><code>UseHttpLogging</code> or Serilog request logging records method, path, status and duration. Be careful with bodies and headers: redact tokens and personal data.</p></div></details>
+    <details class="qa"><summary>Correlation ID</summary><div class="dbody"><p>One identifier that follows a request across services and logs so you can trace a failure end to end. Read it from the incoming header (or create it), put it in the logging scope, forward it on outgoing calls, and return it in the response.</p>
+      <pre data-lang="csharp" data-file="CorrelationId.cs">app.Use(async (ctx, next) =&gt;
+{
+    var id = ctx.Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString("N");
+    ctx.Response.Headers["X-Correlation-Id"] = id;
+    using (logger.BeginScope(new Dictionary&lt;string, object&gt; { ["CorrelationId"] = id })) await next(ctx);
+});</pre></div></details>
+    <details class="qa"><summary>Distributed Tracing</summary><div class="dbody"><p>Tracks one request across many services as a tree of spans sharing a trace id (W3C <code>traceparent</code> header). .NET exposes <code>Activity</code>; export with OpenTelemetry to Jaeger, Zipkin or Application Insights.</p></div></details>
+  </section>
+
+  <div class="part-title">Part 8 &mdash; Advanced Web API topics</div>
+
+  <section class="topic" id="advanced" data-nav="Filters, Minimal APIs and resilience" data-group="8 · Advanced" data-level="a">
+    <h2>Filters, Minimal APIs and resilience <span class="badge a">Advanced</span></h2>
+
+    <details class="qa"><summary>Filters</summary><div class="dbody">
+      <p>Hooks around the MVC action pipeline (after routing selects an action) for cross-cutting concerns that need MVC context: the action, model state, result. They can be applied globally, per controller or per action.</p>
+      <div class="diagram"><div class="dtitle">Filter order</div><div class="pipeline">
+        <div class="stage">Authorization</div><div class="stage">Resource</div><div class="stage">Model binding</div><div class="stage">Action (before)</div><div class="stage hit">Action</div><div class="stage">Action (after)</div><div class="stage">Result</div></div></div>
+      <p><b>Exception filters</b> wrap the whole pipeline for unhandled exceptions from actions.</p>
+    </div></details>
+    <details class="qa"><summary>Action Filters</summary><div class="dbody"><p><code>IActionFilter</code>/<code>IAsyncActionFilter</code> run before and after an action: logging, timing, argument checks, transforming results.</p></div></details>
+    <details class="qa"><summary>Exception Filters</summary><div class="dbody"><p>Handle unhandled exceptions thrown by actions, other filters or results. Prefer global exception handling middleware / <code>IExceptionHandler</code>, which also covers errors outside MVC.</p></div></details>
+    <details class="qa"><summary>Authorization Filters</summary><div class="dbody"><p>Run first; decide whether the request may proceed. <code>[Authorize]</code> is implemented this way. Short-circuit by setting <code>context.Result</code>.</p></div></details>
+    <details class="qa"><summary>Resource Filters</summary><div class="dbody"><p>Run after authorization and wrap the rest of the pipeline, including model binding; ideal for caching and short-circuiting before expensive binding.</p></div></details>
+    <details class="qa"><summary>Result Filters</summary><div class="dbody"><p>Run around execution of the action result (formatting): add headers, wrap payloads in an envelope.</p></div></details>
+    <details class="qa"><summary>Custom Filters</summary><div class="dbody">
+      <p>Implement the filter interface or derive from <code>ActionFilterAttribute</code>. Use <code>[ServiceFilter]</code> or <code>[TypeFilter]</code> to get dependency injection into the filter.</p>
+      <pre data-lang="csharp" data-file="ValidateIdFilter.cs">public class ValidateIdFilter : IAsyncActionFilter
+{
+    public async Task OnActionExecutionAsync(ActionExecutingContext ctx, ActionExecutionDelegate next)
+    {
+        if (ctx.ActionArguments.TryGetValue("id", out var v) &amp;&amp; v is int id &amp;&amp; id &lt;= 0)
+        { ctx.Result = new BadRequestObjectResult("id must be positive"); return; }   // short-circuit
+        await next();
+    }
+}
+builder.Services.AddControllers(o =&gt; o.Filters.Add&lt;ValidateIdFilter&gt;());</pre>
+    </div></details>
+    <details class="qa"><summary>Middleware vs Filters</summary><div class="dbody">
+      <div class="tblwrap"><table><tr><th></th><th>Middleware</th><th>Filters</th></tr>
+        <tr><td>Scope</td><td>Every request, any endpoint</td><td>Only MVC actions</td></tr>
+        <tr><td>Knows about</td><td><code>HttpContext</code> only</td><td>Action, model binding, <code>ModelState</code>, results</td></tr>
+        <tr><td>Runs</td><td>Before routing/MVC</td><td>Inside MVC, after endpoint selection</td></tr>
+        <tr><td>Use for</td><td>CORS, auth, compression, exception handling, logging</td><td>Per-action validation, caching, result shaping</td></tr></table></div>
+    </div></details>
+
+    <details class="qa"><summary>Minimal APIs</summary><div class="dbody">
+      <p>Define endpoints with lambdas in <code>Program.cs</code>: less ceremony, faster startup, and good for small services and microservices.</p>
+      <pre data-lang="csharp" data-file="MinimalApi.cs">var products = app.MapGroup("/api/products").RequireAuthorization().WithTags("Products");
+
+products.MapGet("/{id:int}", async (int id, IProductService svc, CancellationToken ct) =&gt;
+    await svc.GetAsync(id, ct) is { } p ? Results.Ok(p) : Results.NotFound());
+
+products.MapPost("/", async (CreateProductRequest req, IProductService svc, CancellationToken ct) =&gt;
+{
+    var created = await svc.CreateAsync(req, ct);
+    return Results.Created($"/api/products/{created.Id}", created);
+}).AddEndpointFilter&lt;ValidationFilter&lt;CreateProductRequest&gt;&gt;();</pre>
+    </div></details>
+    <details class="qa"><summary>Controllers vs Minimal APIs</summary><div class="dbody">
+      <div class="tblwrap"><table><tr><th></th><th>Controllers</th><th>Minimal APIs</th></tr>
+        <tr><td>Structure</td><td>Classes, attributes, conventions</td><td>Lambdas/methods with route groups</td></tr>
+        <tr><td>Built-in features</td><td>Model validation, filters, formatters, versioning</td><td>Fewer by default; endpoint filters, add validation yourself</td></tr>
+        <tr><td>Performance</td><td>Good</td><td>Slightly lower overhead, supports Native AOT</td></tr>
+        <tr><td>Best for</td><td>Large APIs, teams used to MVC</td><td>Small services, microservices, simple endpoints</td></tr></table></div>
+    </div></details>
+    <details class="qa"><summary>Endpoint Filters</summary><div class="dbody"><p>The Minimal API counterpart of action filters: <code>IEndpointFilter</code> runs before/after the handler, can inspect arguments and short-circuit, via <code>AddEndpointFilter</code>.</p></div></details>
+    <details class="qa"><summary>Custom Model Binding</summary><div class="dbody"><p>Implement <code>IModelBinder</code> (MVC) or <code>TryParse</code>/<code>BindAsync</code> (Minimal APIs) to bind unusual input, such as a comma-separated list or a composite key, into a type.</p>
+      <pre data-lang="csharp" data-file="Binder.cs">public record Point(double X, double Y)
+{
+    public static bool TryParse(string? s, out Point? p)         // used by Minimal API binding
+    {
+        var parts = s?.Split(',');
+        if (parts is { Length: 2 } &amp;&amp; double.TryParse(parts[0], out var x) &amp;&amp; double.TryParse(parts[1], out var y)) { p = new Point(x, y); return true; }
+        p = null; return false;
+    }
+}
+// GET /distance?from=1,2</pre></div></details>
+    <details class="qa"><summary>Custom Validation</summary><div class="dbody"><p>Custom attributes, <code>IValidatableObject</code>, FluentValidation validators wired as a filter, or an endpoint filter for Minimal APIs.</p></div></details>
+    <details class="qa"><summary>HttpClientFactory</summary><div class="dbody"><p>The right way to call other APIs from your API: pooled handlers, DNS refresh, typed clients and resilience policies.</p></div></details>
+    <details class="qa"><summary>External API Calls</summary><div class="dbody"><p>Always set a timeout, pass the <code>CancellationToken</code>, handle non-success status codes, deserialise defensively, add a correlation ID, and never trust the response shape. Wrap in a typed client behind an interface so it can be faked.</p></div></details>
+
+    <details class="qa"><summary>Retry Policies</summary><div class="dbody">
+      <p>Automatically repeat calls that failed with <b>transient</b> faults (timeouts, 5xx, 429), with exponential backoff and jitter, and only for idempotent operations. Use <code>Microsoft.Extensions.Http.Resilience</code> (Polly v8).</p>
+      <pre data-lang="csharp" data-file="Resilience.cs">builder.Services.AddHttpClient&lt;PaymentClient&gt;()
+    .AddResilienceHandler("pay", b =&gt;
+    {
+        b.AddRetry(new HttpRetryStrategyOptions { MaxRetryAttempts = 3, BackoffType = DelayBackoffType.Exponential, UseJitter = true, Delay = TimeSpan.FromMilliseconds(200) });
+        b.AddCircuitBreaker(new HttpCircuitBreakerStrategyOptions { FailureRatio = 0.5, MinimumThroughput = 10, BreakDuration = TimeSpan.FromSeconds(30) });
+        b.AddTimeout(TimeSpan.FromSeconds(5));
+    });</pre>
+    </div></details>
+    <details class="qa"><summary>Circuit Breaker</summary><div class="dbody"><p>Stops calling a failing dependency for a cool-down period so you fail fast instead of piling up timeouts. States: <b>Closed</b> (normal) &rarr; <b>Open</b> (reject immediately) &rarr; <b>Half-open</b> (probe) &rarr; Closed again if healthy.</p></div></details>
+    <details class="qa"><summary>Resilience</summary><div class="dbody"><p>Design for failure: timeouts, retries with backoff, circuit breakers, bulkheads (isolation limits), fallbacks, rate limiting, health checks and graceful degradation. Layer them in a sensible order (timeout inside retry inside circuit breaker).</p></div></details>
+    <details class="qa"><summary>Background Services</summary><div class="dbody"><p>Run long work outside the request path with <code>BackgroundService</code> and a queue (<code>Channel&lt;T&gt;</code>, Azure Service Bus, RabbitMQ). The API returns <code>202 Accepted</code> with a status URL instead of making clients wait.</p></div></details>
+    <details class="qa"><summary>CancellationToken</summary><div class="dbody"><p>Accept it in actions and pass it to every async call so work stops when the client disconnects or times out.</p></div></details>
+    <details class="qa"><summary>Streaming Responses</summary><div class="dbody">
+      <p>Send data as it is produced instead of buffering. Return <code>IAsyncEnumerable&lt;T&gt;</code> and the JSON array is streamed, keeping memory low for large result sets.</p>
+      <pre data-lang="csharp" data-file="Streaming.cs">app.MapGet("/export", (AppDbContext db) =&gt; db.Orders.AsNoTracking().AsAsyncEnumerable());</pre>
+    </div></details>
+    <details class="qa"><summary>File Upload / Download</summary><div class="dbody">
+      <p>Upload with <code>IFormFile</code> (<code>multipart/form-data</code>); validate extension, content type, size and scan for malware, and never trust the file name. Download with <code>File(stream, contentType, name)</code> or <code>Results.File</code>, enabling range requests for resumable downloads.</p>
+      <pre data-lang="csharp" data-file="Upload.cs">[HttpPost("upload")]
+[RequestSizeLimit(10_000_000)]
+public async Task&lt;IActionResult&gt; Upload(IFormFile file, CancellationToken ct)
+{
+    if (file.Length == 0 || !new[] { ".pdf", ".png" }.Contains(Path.GetExtension(file.FileName).ToLowerInvariant())) return BadRequest("Invalid file");
+    var path = Path.Combine(_storage, Guid.NewGuid() + Path.GetExtension(file.FileName));   // generate your own name
+    await using var fs = System.IO.File.Create(path);
+    await file.CopyToAsync(fs, ct);
+    return Created(path, null);
+}
+
+[HttpGet("download/{id}")]
+public IActionResult Download(string id) =&gt; PhysicalFile(Path.Combine(_storage, id), "application/pdf", enableRangeProcessing: true);</pre>
+    </div></details>
+    <details class="qa"><summary>Large File Handling</summary><div class="dbody"><p>Do not buffer into memory: stream to disk or blob storage, raise the request limit only on the one endpoint, use chunked or resumable uploads, and for browsers give a pre-signed URL so the file bypasses your API.</p></div></details>
+    <details class="qa"><summary>Server-Sent Events</summary><div class="dbody">
+      <p>A one-way, long-lived HTTP stream (<code>text/event-stream</code>) from server to browser; simple, auto-reconnecting, passes through proxies. Good for notifications and progress. .NET 10 adds <code>TypedResults.ServerSentEvents</code>; earlier you write the stream manually.</p>
+      <pre data-lang="csharp" data-file="Sse.cs">app.MapGet("/events", async (HttpContext ctx, CancellationToken ct) =&gt;
+{
+    ctx.Response.Headers.ContentType = "text/event-stream";
+    while (!ct.IsCancellationRequested)
+    {
+        await ctx.Response.WriteAsync($"data: {DateTime.UtcNow:O}\n\n", ct);
+        await ctx.Response.Body.FlushAsync(ct);
+        await Task.Delay(1000, ct);
+    }
+});</pre>
+    </div></details>
+    <details class="qa"><summary>SignalR</summary><div class="dbody"><p>A real-time, two-way library with hubs; it picks WebSockets, then SSE or long polling automatically, and offers groups and strongly typed clients. Scale out with a Redis or Azure SignalR Service backplane.</p></div></details>
+    <details class="qa"><summary>WebSockets</summary><div class="dbody"><p>A full-duplex persistent connection over a single TCP socket after an HTTP upgrade. Lowest-level option (<code>UseWebSockets</code>); you handle framing, reconnection and scaling. SignalR is usually the better choice.</p></div></details>
+    <details class="qa"><summary>API Gateway</summary><div class="dbody"><p>A single entry point in front of services: routing, authentication, rate limiting, aggregation, caching and TLS. Examples: YARP, Ocelot, Azure API Management, AWS API Gateway, Kong. Watch for it becoming a bottleneck or a place for business logic.</p></div></details>
+    <details class="qa"><summary>Microservices</summary><div class="dbody"><p>Small, independently deployable services, each owning its data and communicating over HTTP/gRPC or messaging. Benefits: independent scaling and teams. Costs: distributed-system complexity (consistency, observability, versioning). Start with a modular monolith unless there is a clear need.</p></div></details>
+    <details class="qa"><summary>Docker</summary><div class="dbody"><p>Package the API with its runtime into an image: multi-stage Dockerfile, non-root user, configuration via environment variables, health check endpoint. Same artefact from dev to production.</p></div></details>
+    <details class="qa"><summary>Kubernetes Basics</summary><div class="dbody">
+      <p>Orchestrates containers. Core objects: <b>Pod</b> (running container), <b>Deployment</b> (desired replicas, rolling updates), <b>Service</b> (stable address and load balancing), <b>Ingress</b> (HTTP routing), <b>ConfigMap/Secret</b> (config), <b>HPA</b> (autoscaling), plus <b>liveness/readiness probes</b> tied to your health checks.</p>
+      <pre data-lang="yaml" data-file="deployment.yaml">apiVersion: apps/v1
+kind: Deployment
+metadata: { name: shop-api }
+spec:
+  replicas: 3
+  selector: { matchLabels: { app: shop-api } }
+  template:
+    metadata: { labels: { app: shop-api } }
+    spec:
+      containers:
+        - name: api
+          image: myregistry/shop-api:1.0.0
+          ports: [ { containerPort: 8080 } ]
+          readinessProbe: { httpGet: { path: /health/ready, port: 8080 } }
+          livenessProbe:  { httpGet: { path: /health/live,  port: 8080 } }</pre>
+    </div></details>
+  </section>
+
+  <section class="topic" id="next" data-nav="Where to go next" data-group="Resources" data-level="b">
+    <h2>Where to go next <span class="badge b">Roadmap</span></h2>
+    <p>Revisit <a href="CSharp-Fundamentals-Topics.html">C# Fundamentals</a> and <a href="DotNet-Core-Modern-NET-Topics.html">.NET Core / Modern .NET</a>. For the full project, labs, JWT/OAuth walk-throughs and a quiz see the <a href="ASP.NET-Core-Web-API-Guide.html">Web API guide</a>, plus <a href="Networking-HTTP-Guide.html">Networking &amp; HTTP</a>, <a href="SQL-Server-Database-Design-Guide.html">SQL Server</a> and <a href="Cloud-Fundamentals-Guide.html">Cloud</a>.</p>
+  </section>
+
+</main>
+</div>
+
+<script src="assets/guide.js"></script>
+</body>
+</html>

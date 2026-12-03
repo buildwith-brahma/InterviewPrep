@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>.NET Core / Modern .NET - Topic by Topic</title>
+<link rel="stylesheet" href="assets/guide.css">
+<style>
+:root{--accent:#0e8f8f;--accent-soft:#d8f1f1}
+body.dark{--accent:#4fd1c5;--accent-soft:#12302f}
+.hero{background:linear-gradient(135deg,#0b3b4a,#0e8f8f 55%,#512bd4)}
+</style>
+</head>
+<body>
+
+<aside id="sidebar">
+  <div class="brand"><h1>.NET Core / Modern .NET</h1><small>Runtime &rarr; DI &rarr; Config &rarr; Pipeline &rarr; Hosting &rarr; HTTP &rarr; Data &rarr; Ops</small></div>
+  <div class="search"><input id="search" type="search" placeholder="Search concepts ( press / )" autocomplete="off"><div id="search-results"></div></div>
+  <nav id="nav"></nav>
+</aside>
+
+<div id="main">
+  <div id="topbar">
+    <button id="menu-btn" type="button">Menu</button>
+    <div class="prog"><i id="progress"></i></div>
+    <button id="expand-all" type="button">Expand all</button>
+    <button id="collapse-all" type="button">Collapse all</button>
+    <button id="theme-btn" type="button">Dark / Light</button>
+  </div>
+
+  <main id="content">
+
+  <div class="hero" id="top">
+    <h1>.NET Core / Modern .NET &ndash; Topic by Topic</h1>
+    <p>A concept-by-concept checklist for the platform underneath ASP.NET Core: the <b>runtime</b>, <b>dependency injection</b>, <b>configuration and options</b>, <b>logging</b>, <b>middleware</b>, <b>hosting</b>, <b>HttpClient</b>, <b>async</b>, <b>caching</b>, <b>EF Core</b>, health checks, containers and testing. Each entry is collapsible with a short explanation and, where it helps, a code sample.</p>
+    <div class="chips"><span>CLR &middot; JIT &middot; GC</span><span>DI lifetimes</span><span>Options &middot; Configuration</span><span>Middleware</span><span>Generic Host</span><span>HttpClientFactory</span><span>EF Core</span><span>Docker &middot; Health checks</span></div>
+  </div>
+
+  <section class="topic" id="how-to-use" data-nav="How to use this page" data-group="Start here">
+    <h2>How to use this page</h2>
+    <div class="grid3">
+      <div class="card"><h4>1. Follow the parts</h4><p>Eight parts mirror your topic list, from the runtime up to testing. Open an entry to see the one-paragraph answer and a sample.</p></div>
+      <div class="card"><h4>2. Practise the "why"</h4><p>Interviewers ask <i>why</i> (why scoped, why a factory, why no-tracking). Each entry states the reason, not just the definition.</p></div>
+      <div class="card"><h4>3. Go deeper elsewhere</h4><p>Long lessons and labs: <a href="ASP.NET-Core-Concepts-Guide.html">ASP.NET Core Concepts</a>. Press <span class="kbd">/</span> to search this page.</p></div>
+    </div>
+  </section>
+
+  <div class="part-title">Part 1 &mdash; The platform and runtime</div>
+
+  <section class="topic" id="platform" data-nav="Platform, CLR, JIT and GC" data-group="1 · Platform" data-level="b">
+    <h2>Platform, CLR, JIT and GC <span class="badge b">Basic</span></h2>
+
+    <details class="qa"><summary>.NET Core / Modern .NET</summary><div class="dbody">
+      <p>.NET is Microsoft's free, open-source, cross-platform (Windows, Linux, macOS) developer platform for web, cloud, desktop, mobile, IoT and AI. "Modern .NET" means .NET 5 and later, the unified successor to .NET Core and .NET Framework. Releases ship every year (even versions are LTS, with 3 years support).</p>
+    </div></details>
+
+    <details class="qa"><summary>.NET vs .NET Framework vs .NET Core</summary><div class="dbody">
+      <div class="tblwrap"><table><tr><th></th><th>.NET Framework</th><th>.NET Core (1.0-3.1)</th><th>.NET 5+ (modern)</th></tr>
+        <tr><td>Platforms</td><td>Windows only</td><td>Cross-platform</td><td>Cross-platform</td></tr>
+        <tr><td>Source</td><td>Mostly closed</td><td>Open source</td><td>Open source</td></tr>
+        <tr><td>Status</td><td>Maintenance only (4.8.x)</td><td>End of life</td><td>Active; one unified line</td></tr>
+        <tr><td>Performance</td><td>Baseline</td><td>Much faster</td><td>Fastest, improves yearly</td></tr>
+        <tr><td>Use for</td><td>Legacy WebForms, WCF, WPF/WinForms on Framework</td><td>Migrate off</td><td>All new development</td></tr></table></div>
+    </div></details>
+
+    <details class="qa"><summary>.NET Architecture</summary><div class="dbody">
+      <div class="diagram"><div class="dtitle">Layers</div><div class="layers">
+        <div class="layer">Your code: C#, F#, VB &rarr; compiled to IL in assemblies (.dll)</div><div class="down">&darr;</div>
+        <div class="layer l2">App models: ASP.NET Core, Worker, MAUI, WPF/WinForms, Blazor</div><div class="down">&darr;</div>
+        <div class="layer l3">Base Class Library (BCL): collections, I/O, networking, LINQ, JSON</div><div class="down">&darr;</div>
+        <div class="layer l4">Runtime (CLR): JIT, GC, type system, exception handling, threading</div><div class="down">&darr;</div>
+        <div class="layer">Operating system and hardware</div></div></div>
+      <p>The C# compiler (Roslyn) produces <b>IL</b> (Intermediate Language) plus metadata; the CLR compiles IL to native code at run time.</p>
+    </div></details>
+
+    <details class="qa"><summary>CLR</summary><div class="dbody">
+      <p>The <b>Common Language Runtime</b> executes managed code: loads assemblies, verifies types, JIT-compiles IL, manages memory with the GC, handles exceptions and threads, and enforces security boundaries.</p>
+    </div></details>
+
+    <details class="qa"><summary>CTS</summary><div class="dbody">
+      <p>The <b>Common Type System</b> defines how types are declared and used so all .NET languages share one type model: value types, reference types, classes, interfaces, delegates, enums. It is why <code>int</code> in C# and <code>Integer</code> in VB are both <code>System.Int32</code>.</p>
+    </div></details>
+
+    <details class="qa"><summary>CLS</summary><div class="dbody">
+      <p>The <b>Common Language Specification</b> is the subset of CTS features every .NET language is guaranteed to support, so libraries written in one language can be consumed by another. Marking an assembly <code>[CLSCompliant(true)]</code> makes the compiler warn about non-compliant public APIs (for example unsigned types or members differing only by case).</p>
+    </div></details>
+
+    <details class="qa"><summary>JIT Compilation</summary><div class="dbody">
+      <p>The Just-In-Time compiler converts IL to machine code the first time a method runs, using the actual CPU. <b>Tiered compilation</b> starts with a quick, unoptimised version and re-JITs hot methods with full optimisation. Alternatives: <b>ReadyToRun</b> (pre-compiled for faster startup) and <b>Native AOT</b> (fully ahead-of-time, no JIT, smaller and faster startup, with limits on reflection).</p>
+    </div></details>
+
+    <details class="qa"><summary>Managed vs Unmanaged Code</summary><div class="dbody">
+      <p>Managed code runs under the CLR (GC, type safety). Unmanaged code (native libraries, OS APIs) does not, and is called through P/Invoke or COM interop. You must release unmanaged resources yourself (<code>SafeHandle</code>, <code>IDisposable</code>).</p>
+    </div></details>
+
+    <details class="qa"><summary>Garbage Collection</summary><div class="dbody">
+      <p>Automatic reclamation of managed heap memory for unreachable objects. Uses mark, then sweep/compact. Two modes: <b>workstation</b> (client apps) and <b>server</b> (one heap and GC thread per core, higher throughput; typical for ASP.NET Core). Concurrent/background GC reduces pause times for Gen 2.</p>
+    </div></details>
+
+    <details class="qa"><summary>Generations in Garbage Collection</summary><div class="dbody">
+      <p>Based on the observation that most objects die young. <b>Gen 0</b>: new objects, collected frequently and cheaply. <b>Gen 1</b>: survivors, a buffer. <b>Gen 2</b>: long-lived objects, collected rarely and expensively (a full GC). Objects &ge; 85,000 bytes go to the <b>Large Object Heap</b> (collected with Gen 2). Frequent Gen 2 collections usually signal too many mid-lived allocations.</p>
+    </div></details>
+
+    <details class="qa"><summary>IDisposable / Dispose Pattern</summary><div class="dbody">
+      <p>The GC does not close files, sockets or connections; <code>IDisposable.Dispose()</code> does, deterministically. Use <code>using</code>. A DI container disposes services it created when their scope ends, but not instances you registered yourself.</p>
+      <pre data-lang="csharp" data-file="Dispose.cs">await using var conn = new SqlConnection(cs);
+await conn.OpenAsync();
+// conn disposed here, returning the connection to the pool</pre>
+    </div></details>
+  </section>
+
+  <div class="part-title">Part 2 &mdash; Dependency injection</div>
+
+  <section class="topic" id="di" data-nav="Dependency injection" data-group="2 · DI" data-level="b">
+    <h2>Dependency injection <span class="badge b">Basic</span></h2>
+
+    <details class="qa"><summary>Dependency Injection</summary><div class="dbody">
+      <p>Classes declare what they need (usually as constructor parameters) and the framework supplies it. This gives loose coupling, testability, and central control of object lifetime. DI is a first-class feature in .NET: the host, ASP.NET Core, logging, options and EF Core all use it.</p>
+    </div></details>
+
+    <details class="qa"><summary>Built-in DI Container</summary><div class="dbody">
+      <p><code>Microsoft.Extensions.DependencyInjection</code> provides constructor injection, the three lifetimes, open generics, keyed services (.NET 8), and scope validation. It deliberately omits property injection, convention scanning and interception; use Scrutor or Autofac if you need them.</p>
+    </div></details>
+
+    <details class="qa"><summary>IServiceCollection</summary><div class="dbody">
+      <p>The registration list (<code>builder.Services</code>). You add service descriptors (<code>AddTransient</code>, <code>AddScoped</code>, <code>AddSingleton</code>, <code>AddHttpClient</code>, <code>AddDbContext</code>), usually via extension methods per feature. Registrations are frozen once the app is built.</p>
+      <pre data-lang="csharp" data-file="Register.cs">builder.Services.AddScoped&lt;IOrderService, OrderService&gt;();
+builder.Services.AddSingleton&lt;IClock, SystemClock&gt;();
+builder.Services.AddTransient&lt;IEmailBuilder, EmailBuilder&gt;();
+builder.Services.AddKeyedSingleton&lt;INotifier, SmsNotifier&gt;("sms");   // .NET 8 keyed service</pre>
+    </div></details>
+
+    <details class="qa"><summary>IServiceProvider</summary><div class="dbody">
+      <p>The built container that resolves services (<code>GetRequiredService&lt;T&gt;()</code>). Avoid injecting it to look things up yourself (the <b>service locator</b> anti-pattern); do it only in factories, hosted services creating scopes, or framework code.</p>
+    </div></details>
+
+    <details class="qa"><summary>Service Lifetimes</summary><div class="dbody">
+      <div class="tblwrap"><table><tr><th>Lifetime</th><th>Instance created</th><th>Typical use</th></tr>
+        <tr><td><b>Transient</b></td><td>Every time it is requested</td><td>Lightweight, stateless services</td></tr>
+        <tr><td><b>Scoped</b></td><td>Once per scope (one HTTP request)</td><td><code>DbContext</code>, unit of work</td></tr>
+        <tr><td><b>Singleton</b></td><td>Once for the application lifetime</td><td>Caches, config, stateless helpers (must be thread-safe)</td></tr></table></div>
+      <div class="warn"><b>Captive dependency</b>A singleton must not depend on a scoped service; it would keep one scoped instance (for example a <code>DbContext</code>) forever. Scope validation throws in Development. Create a scope with <code>IServiceScopeFactory</code> instead.</div>
+    </div></details>
+
+    <details class="qa"><summary>Transient</summary><div class="dbody"><p>A new instance each time it is injected or resolved. Cheap and safe from shared-state bugs, but <code>IDisposable</code> transients are tracked until their scope ends, which can pile up in long-lived scopes.</p></div></details>
+    <details class="qa"><summary>Scoped</summary><div class="dbody"><p>One instance per scope. In ASP.NET Core a scope is created per request, so everything in that request shares the same instance (for example one <code>DbContext</code>). Background services must create their own scopes.</p></div></details>
+    <details class="qa"><summary>Singleton</summary><div class="dbody"><p>One instance for the app. It is shared across threads, so it must be thread-safe and must not hold per-request state.</p></div></details>
+  </section>
+
+  <div class="part-title">Part 3 &mdash; Configuration and options</div>
+
+  <section class="topic" id="config" data-nav="Configuration, options and secrets" data-group="3 · Configuration" data-level="b">
+    <h2>Configuration, options and secrets <span class="badge b">Basic</span></h2>
+
+    <details class="qa"><summary>Configuration</summary><div class="dbody">
+      <p>Key-value settings built from layered <b>providers</b>; later providers override earlier ones. Default order for <code>WebApplication.CreateBuilder</code>: <code>appsettings.json</code> &rarr; <code>appsettings.{Environment}.json</code> &rarr; user secrets (Development) &rarr; environment variables &rarr; command-line arguments. Hierarchy uses <code>:</code> in code and <code>__</code> in environment variables.</p>
+      <pre data-lang="csharp" data-file="Config.cs">string? cs = builder.Configuration.GetConnectionString("Default");
+int retries = builder.Configuration.GetValue&lt;int&gt;("Api:Retries", 3);
+var section = builder.Configuration.GetSection("Api");   // Api:BaseUrl, Api:Retries</pre>
+    </div></details>
+
+    <details class="qa"><summary>appsettings.json</summary><div class="dbody">
+      <pre data-lang="json" data-file="appsettings.json">{
+  "ConnectionStrings": { "Default": "Server=.;Database=Shop;Trusted_Connection=True;" },
+  "Api": { "BaseUrl": "https://api.example.com", "Retries": 3 },
+  "Logging": { "LogLevel": { "Default": "Information", "Microsoft.AspNetCore": "Warning" } }
+}</pre>
+      <p>Commit non-secret defaults only. Reloaded on change by default (<code>reloadOnChange: true</code>).</p>
+    </div></details>
+
+    <details class="qa"><summary>Environment-specific Configuration</summary><div class="dbody">
+      <p><code>appsettings.Development.json</code>, <code>appsettings.Production.json</code> etc. layer on top of the base file when <code>ASPNETCORE_ENVIRONMENT</code> (or <code>DOTNET_ENVIRONMENT</code>) matches. Put only the differences there.</p>
+    </div></details>
+
+    <details class="qa"><summary>Environment Variables</summary><div class="dbody">
+      <p>The standard way to configure containers and cloud hosts. Use double underscore for nesting: <code>ConnectionStrings__Default</code>, <code>Api__BaseUrl</code>. They override JSON files, so production values can be injected without changing the image.</p>
+    </div></details>
+
+    <details class="qa"><summary>Options Pattern</summary><div class="dbody">
+      <p>Binds a configuration section to a strongly typed class and injects it, avoiding magic strings and enabling validation.</p>
+      <pre data-lang="csharp" data-file="Options.cs">public class ApiOptions
+{
+    public const string Section = "Api";
+    [Required, Url] public string BaseUrl { get; set; } = "";
+    [Range(0, 10)] public int Retries { get; set; } = 3;
+}
+
+builder.Services.AddOptions&lt;ApiOptions&gt;()
+    .Bind(builder.Configuration.GetSection(ApiOptions.Section))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();                       // fail fast at startup
+
+public class Client(IOptions&lt;ApiOptions&gt; opt) { private readonly ApiOptions _o = opt.Value; }</pre>
+    </div></details>
+
+    <details class="qa"><summary>IOptions</summary><div class="dbody"><p><code>IOptions&lt;T&gt;</code>: singleton; values read once at first use and <b>not</b> updated when the file changes. Usable in singletons.</p></div></details>
+    <details class="qa"><summary>IOptionsSnapshot</summary><div class="dbody"><p><code>IOptionsSnapshot&lt;T&gt;</code>: scoped; re-read once per request, so changes appear on the next request. Cannot be injected into singletons. Supports named options.</p></div></details>
+    <details class="qa"><summary>IOptionsMonitor</summary><div class="dbody"><p><code>IOptionsMonitor&lt;T&gt;</code>: singleton that always returns the current value (<code>CurrentValue</code>) and raises <code>OnChange</code> when the source reloads. Use it in singletons and background services that need live settings.</p></div></details>
+
+    <details class="qa"><summary>Configuration Providers</summary><div class="dbody">
+      <p>Sources of configuration: JSON, XML/INI, environment variables, command line, user secrets, in-memory, Azure Key Vault, Azure App Configuration, AWS Parameter Store. Add custom ones by implementing <code>IConfigurationSource</code>. Order matters: last wins.</p>
+    </div></details>
+
+    <details class="qa"><summary>Secrets Management</summary><div class="dbody">
+      <p>Never commit passwords, API keys or connection strings with credentials. Use <b>User Secrets</b> locally, <b>environment variables</b> or a managed vault (Azure Key Vault, AWS Secrets Manager, HashiCorp Vault) in deployment, and prefer <b>managed identity</b> so no secret exists at all. Rotate secrets and scan repositories for leaks.</p>
+    </div></details>
+
+    <details class="qa"><summary>User Secrets</summary><div class="dbody">
+      <p>A Development-only store outside the project folder (in your user profile), keyed by <code>UserSecretsId</code> in the <code>.csproj</code>. Not encrypted, so it is for convenience, not production.</p>
+      <pre data-lang="bash" data-file="Terminal">dotnet user-secrets init
+dotnet user-secrets set "ConnectionStrings:Default" "Server=.;Database=Shop;User Id=dev;Password=..."
+dotnet user-secrets list</pre>
+    </div></details>
+  </section>
+
+  <div class="part-title">Part 4 &mdash; Logging, middleware and hosting</div>
+
+  <section class="topic" id="logging" data-nav="Logging" data-group="4 · Pipeline & hosting" data-level="b">
+    <h2>Logging <span class="badge b">Basic</span></h2>
+
+    <details class="qa"><summary>Logging</summary><div class="dbody">
+      <p>A built-in logging abstraction (<code>Microsoft.Extensions.Logging</code>) with levels <code>Trace, Debug, Information, Warning, Error, Critical</code>. Filter by category and level in the <code>Logging</code> section of configuration.</p>
+    </div></details>
+
+    <details class="qa"><summary>ILogger</summary><div class="dbody">
+      <p>Inject <code>ILogger&lt;T&gt;</code>; the category is the type name. Use <b>message templates</b> with named placeholders (structured logging), not string interpolation, so values stay searchable and allocation is deferred. Log exceptions by passing them as the first argument.</p>
+      <pre data-lang="csharp" data-file="Logging.cs">public class OrderService(ILogger&lt;OrderService&gt; log)
+{
+    public void Place(int id, decimal total)
+    {
+        log.LogInformation("Order {OrderId} placed for {Total}", id, total);   // good
+        // log.LogInformation($"Order {id} placed");                          // avoid
+        try { /* ... */ } catch (Exception ex) { log.LogError(ex, "Failed order {OrderId}", id); throw; }
+    }
+}</pre>
+    </div></details>
+
+    <details class="qa"><summary>Logging Providers</summary><div class="dbody">
+      <p>Where logs go: Console, Debug, EventSource, EventLog (built-in), plus third parties through the same <code>ILogger</code>: Serilog, NLog, Application Insights, OpenTelemetry. Add or clear providers with <code>builder.Logging</code>. For hot paths use <code>[LoggerMessage]</code> source generation.</p>
+    </div></details>
+  </section>
+
+  <section class="topic" id="middleware" data-nav="Middleware pipeline" data-group="4 · Pipeline & hosting" data-level="i">
+    <h2>Middleware pipeline <span class="badge i">Mid</span></h2>
+
+    <details class="qa"><summary>Middleware</summary><div class="dbody">
+      <p>A component that handles an HTTP request, may do work before and after calling the next component, or short-circuit. The sequence forms a chain (the request pipeline). Typical: exception handling, HTTPS redirection, static files, routing, CORS, authentication, authorization, endpoints.</p>
+    </div></details>
+
+    <details class="qa"><summary>Middleware Pipeline</summary><div class="dbody">
+      <div class="diagram"><div class="dtitle">Request and response flow</div><div class="pipeline">
+        <div class="stage">Exception handler</div><div class="stage">HTTPS redirect</div><div class="stage">Static files</div><div class="stage">Routing</div><div class="stage">CORS</div><div class="stage">AuthN</div><div class="stage">AuthZ</div><div class="stage hit">Endpoint</div></div></div>
+      <p><b>Order matters:</b> the request goes down the list and the response comes back up. Authentication must precede authorization; the exception handler goes first so it catches everything after it; CORS goes before auth.</p>
+    </div></details>
+
+    <details class="qa"><summary>Request Delegate</summary><div class="dbody">
+      <p><code>RequestDelegate</code> is <code>Task (HttpContext context)</code>: a function that processes a request. Each middleware receives the <i>next</i> delegate and decides whether to call it.</p>
+    </div></details>
+
+    <details class="qa"><summary>Use / Run / Map</summary><div class="dbody">
+      <div class="tblwrap"><table><tr><th>Method</th><th>Behaviour</th></tr>
+        <tr><td><code>Use</code></td><td>Adds middleware that can call <code>next()</code></td></tr>
+        <tr><td><code>Run</code></td><td>Terminal middleware; never calls next</td></tr>
+        <tr><td><code>Map</code></td><td>Branches the pipeline for a request path prefix</td></tr>
+        <tr><td><code>MapWhen</code> / <code>UseWhen</code></td><td>Branch or conditionally add by predicate</td></tr></table></div>
+      <pre data-lang="csharp" data-file="UseRunMap.cs">app.Use(async (ctx, next) =&gt;
+{
+    var sw = Stopwatch.StartNew();
+    await next(ctx);                         // run the rest of the pipeline
+    ctx.Response.Headers["X-Elapsed-ms"] = sw.ElapsedMilliseconds.ToString();
+});
+app.Map("/health-lite", branch =&gt; branch.Run(ctx =&gt; ctx.Response.WriteAsync("OK")));</pre>
+    </div></details>
+
+    <details class="qa"><summary>Custom Middleware</summary><div class="dbody">
+      <pre data-lang="csharp" data-file="CorrelationMiddleware.cs">public class CorrelationMiddleware(RequestDelegate next)
+{
+    public async Task InvokeAsync(HttpContext ctx)
+    {
+        var id = ctx.Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
+        ctx.Response.Headers["X-Correlation-Id"] = id;
+        await next(ctx);
+    }
+}
+app.UseMiddleware&lt;CorrelationMiddleware&gt;();</pre>
+    </div></details>
+
+    <details class="qa"><summary>Dependency Injection in Middleware</summary><div class="dbody">
+      <p>A conventional middleware class is created <b>once</b> (singleton-like), so constructor parameters must be singleton-safe. Scoped services must be taken as parameters of <code>InvokeAsync</code>, which is resolved per request. Alternatively implement <code>IMiddleware</code> and register it with a lifetime.</p>
+      <pre data-lang="csharp" data-file="MiddlewareDI.cs">public async Task InvokeAsync(HttpContext ctx, IUserContext user /* scoped, per request */)
+{
+    await next(ctx);
+}</pre>
+    </div></details>
+  </section>
+
+  <section class="topic" id="hosting" data-nav="Hosting, Kestrel and environments" data-group="4 · Pipeline & hosting" data-level="i">
+    <h2>Hosting, Kestrel and environments <span class="badge i">Mid</span></h2>
+
+    <details class="qa"><summary>Generic Host</summary><div class="dbody">
+      <p>The runtime wrapper (<code>Microsoft.Extensions.Hosting</code>) that owns DI, configuration, logging, lifetime and hosted services. It is used by web apps, worker services and console apps alike, so the same infrastructure works everywhere. It handles graceful shutdown on SIGTERM / Ctrl+C.</p>
+    </div></details>
+
+    <details class="qa"><summary>WebApplication Builder</summary><div class="dbody">
+      <p><code>WebApplication.CreateBuilder(args)</code> (since .NET 6) creates a host with sensible defaults: Kestrel, configuration sources, logging, and DI. You configure <code>builder.Services</code>, call <code>Build()</code> to get a <code>WebApplication</code>, then configure the pipeline on it.</p>
+    </div></details>
+
+    <details class="qa"><summary>Program.cs</summary><div class="dbody">
+      <p>The entry point using top-level statements: registrations first, then <code>Build()</code>, then middleware, then <code>Run()</code>. This replaces the older <code>Startup.cs</code> (<code>ConfigureServices</code>/<code>Configure</code>) split.</p>
+      <pre data-lang="csharp" data-file="Program.cs">var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddControllers();
+builder.Services.AddScoped&lt;IOrderService, OrderService&gt;();
+builder.Services.AddHealthChecks();
+
+var app = builder.Build();
+
+if (!app.Environment.IsDevelopment()) app.UseExceptionHandler("/error");
+app.UseHttpsRedirection();
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapControllers();
+app.MapHealthChecks("/health");
+
+app.Run();</pre>
+    </div></details>
+
+    <details class="qa"><summary>Hosting Model</summary><div class="dbody">
+      <p><b>Out-of-process</b>: Kestrel runs in its own <code>dotnet</code> process, usually behind a reverse proxy (IIS, nginx, YARP, a cloud load balancer). <b>In-process</b> (IIS only): the app runs inside the IIS worker process (<code>w3wp.exe</code>) for better throughput. On Linux and in containers it is always Kestrel behind a proxy or gateway.</p>
+    </div></details>
+
+    <details class="qa"><summary>Kestrel</summary><div class="dbody">
+      <p>The default cross-platform, high-performance web server built into ASP.NET Core. Supports HTTP/1.1, HTTP/2, HTTP/3, TLS, Unix sockets and WebSockets. It is safe to expose directly on modern versions, but a reverse proxy still helps with TLS offload, load balancing and multiple sites. Configure limits and endpoints under <code>Kestrel</code> in configuration.</p>
+    </div></details>
+
+    <details class="qa"><summary>Environments</summary><div class="dbody">
+      <p>Identified by <code>ASPNETCORE_ENVIRONMENT</code> (or <code>DOTNET_ENVIRONMENT</code>); defaults to <code>Production</code>. Drives which config files load and which features (developer exception page, Swagger) run.</p>
+      <pre data-lang="csharp" data-file="Env.cs">if (app.Environment.IsDevelopment()) { app.UseDeveloperExceptionPage(); app.UseSwagger(); }
+else app.UseHsts();</pre>
+    </div></details>
+
+    <details class="qa"><summary>Development / Staging / Production</summary><div class="dbody">
+      <div class="tblwrap"><table><tr><th>Environment</th><th>Purpose</th><th>Typical settings</th></tr>
+        <tr><td>Development</td><td>Local coding</td><td>Detailed errors, Swagger on, user secrets, verbose logs</td></tr>
+        <tr><td>Staging</td><td>Pre-production mirror</td><td>Production-like config and data shape; final checks</td></tr>
+        <tr><td>Production</td><td>Live</td><td>Generic error pages, HSTS, secrets from a vault, warning-level logs</td></tr></table></div>
+    </div></details>
+  </section>
+
+  <section class="topic" id="background" data-nav="Background services and workers" data-group="4 · Pipeline & hosting" data-level="i">
+    <h2>Background services and workers <span class="badge i">Mid</span></h2>
+
+    <details class="qa"><summary>Background Services</summary><div class="dbody">
+      <p>Long-running work hosted inside the app or as a standalone process: queue consumers, schedulers, cache warmers, polling. They start and stop with the host.</p>
+    </div></details>
+
+    <details class="qa"><summary>IHostedService</summary><div class="dbody">
+      <p>Interface with <code>StartAsync</code> and <code>StopAsync</code>. The host calls them on startup and graceful shutdown. Register with <code>AddHostedService&lt;T&gt;()</code>. Keep <code>StartAsync</code> fast, because it blocks startup.</p>
+    </div></details>
+
+    <details class="qa"><summary>BackgroundService</summary><div class="dbody">
+      <p>An abstract base class implementing <code>IHostedService</code>; you override <code>ExecuteAsync(CancellationToken)</code> with a loop that honours the token. It is registered as a singleton, so use <code>IServiceScopeFactory</code> to get scoped services such as a <code>DbContext</code>. Handle exceptions inside the loop, since an unhandled one stops the host by default (since .NET 6).</p>
+      <pre data-lang="csharp" data-file="Worker.cs">public class CleanupWorker(IServiceScopeFactory scopes, ILogger&lt;CleanupWorker&gt; log) : BackgroundService
+{
+    protected override async Task ExecuteAsync(CancellationToken stop)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromMinutes(5));
+        while (await timer.WaitForNextTickAsync(stop))
+        {
+            try
+            {
+                using var scope = scopes.CreateScope();
+                var db = scope.ServiceProvider.GetRequiredService&lt;AppDbContext&gt;();
+                await db.Sessions.Where(s =&gt; s.Expires &lt; DateTime.UtcNow).ExecuteDeleteAsync(stop);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException) { log.LogError(ex, "Cleanup failed"); }
+        }
+    }
+}
+// builder.Services.AddHostedService&lt;CleanupWorker&gt;();</pre>
+    </div></details>
+
+    <details class="qa"><summary>Worker Services</summary><div class="dbody">
+      <p>A project template (<code>dotnet new worker</code>) that is just the Generic Host plus <code>BackgroundService</code>, with no web server. Run as a Windows Service (<code>UseWindowsService</code>), a systemd daemon (<code>UseSystemd</code>) or a container.</p>
+    </div></details>
+  </section>
+
+  <div class="part-title">Part 5 &mdash; HttpClient and async</div>
+
+  <section class="topic" id="http" data-nav="HttpClient and HttpClientFactory" data-group="5 · HTTP & async" data-level="i">
+    <h2>HttpClient and HttpClientFactory <span class="badge i">Mid</span></h2>
+
+    <details class="qa"><summary>HttpClient</summary><div class="dbody">
+      <p>The class for calling HTTP services. It is meant to be <b>reused</b>, not created and disposed per call: creating many exhausts sockets (<code>TIME_WAIT</code>), while a single static instance never refreshes DNS. Use the factory to solve both.</p>
+    </div></details>
+
+    <details class="qa"><summary>HttpClientFactory</summary><div class="dbody">
+      <p><code>IHttpClientFactory</code> pools and recycles the underlying handlers (default 2 minutes), so you get connection reuse and DNS refresh, central configuration, and easy integration with Polly / <code>Microsoft.Extensions.Http.Resilience</code> for retries, circuit breakers and timeouts.</p>
+      <pre data-lang="csharp" data-file="HttpFactory.cs">builder.Services.AddHttpClient();                        // basic
+var http = factory.CreateClient();</pre>
+    </div></details>
+
+    <details class="qa"><summary>Typed HttpClient</summary><div class="dbody">
+      <p>A class that wraps an <code>HttpClient</code> and exposes domain methods. Registered with <code>AddHttpClient&lt;TClient&gt;()</code> and injected where needed.</p>
+      <pre data-lang="csharp" data-file="TypedClient.cs">public class GitHubClient(HttpClient http)
+{
+    public Task&lt;Repo?&gt; GetRepoAsync(string name, CancellationToken ct) =&gt;
+        http.GetFromJsonAsync&lt;Repo&gt;($"repos/{name}", ct);
+}
+builder.Services.AddHttpClient&lt;GitHubClient&gt;(c =&gt;
+{
+    c.BaseAddress = new Uri("https://api.github.com/");
+    c.DefaultRequestHeaders.UserAgent.ParseAdd("my-app");
+    c.Timeout = TimeSpan.FromSeconds(10);
+}).AddStandardResilienceHandler();                     // retry + circuit breaker + timeout</pre>
+    </div></details>
+
+    <details class="qa"><summary>Named HttpClient</summary><div class="dbody">
+      <p>Register a configured client by name, then request it with <code>factory.CreateClient("name")</code>. Fine for a few clients, but names are strings, so prefer typed clients.</p>
+      <pre data-lang="csharp" data-file="NamedClient.cs">builder.Services.AddHttpClient("pay", c =&gt; c.BaseAddress = new Uri("https://pay.example.com/"));
+var client = factory.CreateClient("pay");</pre>
+    </div></details>
+
+    <details class="qa"><summary>HttpClient Handler</summary><div class="dbody">
+      <p>The pipeline under <code>HttpClient</code> is made of handlers: a primary <code>HttpClientHandler</code>/<code>SocketsHttpHandler</code> (proxy, certificates, decompression, pooling) and optional <code>DelegatingHandler</code>s for cross-cutting concerns such as auth tokens, logging and correlation IDs.</p>
+      <pre data-lang="csharp" data-file="Handler.cs">public class AuthHandler(ITokenProvider tokens) : DelegatingHandler
+{
+    protected override async Task&lt;HttpResponseMessage&gt; SendAsync(HttpRequestMessage req, CancellationToken ct)
+    {
+        req.Headers.Authorization = new("Bearer", await tokens.GetAsync(ct));
+        return await base.SendAsync(req, ct);
+    }
+}
+builder.Services.AddTransient&lt;AuthHandler&gt;();
+builder.Services.AddHttpClient&lt;GitHubClient&gt;().AddHttpMessageHandler&lt;AuthHandler&gt;();</pre>
+    </div></details>
+  </section>
+
+  <section class="topic" id="async" data-nav="Async, tasks and cancellation" data-group="5 · HTTP & async" data-level="i">
+    <h2>Async, tasks and cancellation <span class="badge i">Mid</span></h2>
+
+    <details class="qa"><summary>Async/Await</summary><div class="dbody">
+      <p>Frees the thread while I/O is pending, so a server handles many more concurrent requests with few threads (scalability, not speed of a single call). ASP.NET Core has no synchronisation context, so <code>.Result</code>/<code>.Wait()</code> will not classically deadlock but will starve the thread pool; stay async all the way down.</p>
+    </div></details>
+
+    <details class="qa"><summary>Task / Task&lt;T&gt;</summary><div class="dbody">
+      <p>Represents an asynchronous operation (with a result for <code>Task&lt;T&gt;</code>). Return <code>Task</code> rather than <code>async void</code> so callers can await and observe exceptions. <code>ValueTask</code> avoids allocation when the result is often available synchronously.</p>
+    </div></details>
+
+    <details class="qa"><summary>CancellationToken</summary><div class="dbody">
+      <p>Cooperative cancellation. ASP.NET Core passes a token (<code>HttpContext.RequestAborted</code>) that fires when the client disconnects; accept it as a parameter and pass it down to EF Core and <code>HttpClient</code> calls so abandoned work stops. Use <code>CancellationTokenSource.CancelAfter</code> for timeouts and <code>CreateLinkedTokenSource</code> to combine tokens.</p>
+      <pre data-lang="csharp" data-file="Cancel.cs">app.MapGet("/orders", async (AppDbContext db, CancellationToken ct) =&gt;
+    await db.Orders.AsNoTracking().ToListAsync(ct));       // cancelled if the client disconnects</pre>
+    </div></details>
+
+    <details class="qa"><summary>Task.WhenAll</summary><div class="dbody">
+      <p>Runs independent calls concurrently and waits for all, so total time is roughly the slowest call instead of the sum. Do not use it on a single shared <code>DbContext</code>, which is not thread-safe.</p>
+      <pre data-lang="csharp" data-file="WhenAll.cs">var userTask  = users.GetAsync(id, ct);
+var orderTask = orders.GetForUserAsync(id, ct);
+await Task.WhenAll(userTask, orderTask);
+return new Dashboard(await userTask, await orderTask);</pre>
+    </div></details>
+
+    <details class="qa"><summary>Parallel Execution</summary><div class="dbody">
+      <p>For CPU-bound work use <code>Parallel.ForEach</code> or PLINQ; for I/O-bound loops use <code>Parallel.ForEachAsync</code> with <code>MaxDegreeOfParallelism</code> to limit concurrency. Do not start thousands of tasks at once against a downstream service; throttle with <code>SemaphoreSlim</code> or channels.</p>
+      <pre data-lang="csharp" data-file="ParallelAsync.cs">await Parallel.ForEachAsync(ids, new ParallelOptions { MaxDegreeOfParallelism = 8, CancellationToken = ct },
+    async (id, token) =&gt; await client.DownloadAsync(id, token));</pre>
+    </div></details>
+  </section>
+
+  <section class="topic" id="errors" data-nav="Exception handling" data-group="5 · HTTP & async" data-level="i">
+    <h2>Exception handling <span class="badge i">Mid</span></h2>
+
+    <details class="qa"><summary>Exception Handling</summary><div class="dbody">
+      <p>Catch exceptions only where you can add value (translate, retry, compensate), log once, and rethrow with <code>throw;</code>. Do not use exceptions for normal flow, and do not swallow them.</p>
+    </div></details>
+
+    <details class="qa"><summary>Global Exception Handling</summary><div class="dbody">
+      <p>Centralise error responses so controllers stay clean and no stack traces leak. Modern approach: <code>IExceptionHandler</code> (.NET 8) plus <code>AddProblemDetails()</code> to return RFC 7807 <code>application/problem+json</code>.</p>
+      <pre data-lang="csharp" data-file="GlobalHandler.cs">public class GlobalExceptionHandler(ILogger&lt;GlobalExceptionHandler&gt; log) : IExceptionHandler
+{
+    public async ValueTask&lt;bool&gt; TryHandleAsync(HttpContext ctx, Exception ex, CancellationToken ct)
+    {
+        log.LogError(ex, "Unhandled exception");
+        ctx.Response.StatusCode = StatusCodes.Status500InternalServerError;
+        await ctx.Response.WriteAsJsonAsync(new ProblemDetails { Status = 500, Title = "Unexpected error" }, ct);
+        return true;                                  // handled
+    }
+}
+builder.Services.AddExceptionHandler&lt;GlobalExceptionHandler&gt;();
+builder.Services.AddProblemDetails();
+app.UseExceptionHandler();</pre>
+    </div></details>
+  </section>
+
+  <div class="part-title">Part 6 &mdash; Project, packages and runtime features</div>
+
+  <section class="topic" id="project" data-nav="Packages, project file and reflection" data-group="6 · Project & runtime" data-level="b">
+    <h2>Packages, project file and reflection <span class="badge b">Basic</span></h2>
+
+    <details class="qa"><summary>NuGet Packages</summary><div class="dbody">
+      <p>The package manager for .NET: <code>.nupkg</code> archives of assemblies and metadata from nuget.org or a private feed. Packages bring transitive dependencies; pin versions, centralise them with <code>Directory.Packages.props</code> (central package management), and scan for vulnerabilities (<code>dotnet list package --vulnerable</code>).</p>
+      <pre data-lang="bash" data-file="Terminal">dotnet add package Serilog.AspNetCore
+dotnet restore
+dotnet list package --outdated</pre>
+    </div></details>
+
+    <details class="qa"><summary>Project File (.csproj)</summary><div class="dbody">
+      <p>SDK-style, short XML that lists the SDK, target framework, language options, and packages. Files are included by convention, so you do not list each source file.</p>
+      <pre data-lang="xml" data-file="App.csproj">&lt;Project Sdk="Microsoft.NET.Sdk.Web"&gt;
+  &lt;PropertyGroup&gt;
+    &lt;TargetFramework&gt;net8.0&lt;/TargetFramework&gt;
+    &lt;Nullable&gt;enable&lt;/Nullable&gt;
+    &lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;
+    &lt;UserSecretsId&gt;3f2c-demo&lt;/UserSecretsId&gt;
+  &lt;/PropertyGroup&gt;
+  &lt;ItemGroup&gt;
+    &lt;PackageReference Include="Serilog.AspNetCore" Version="8.0.0" /&gt;
+  &lt;/ItemGroup&gt;
+&lt;/Project&gt;</pre>
+    </div></details>
+
+    <details class="qa"><summary>Target Framework</summary><div class="dbody">
+      <p>The <b>Target Framework Moniker</b> sets which APIs you compile against: <code>net8.0</code>, <code>net9.0</code>, <code>netstandard2.0</code> (a contract for libraries shared with .NET Framework), <code>net48</code>. Multi-target a library with <code>&lt;TargetFrameworks&gt;</code>. For new libraries prefer the modern target, adding <code>netstandard2.0</code> only if old consumers need it.</p>
+    </div></details>
+
+    <details class="qa"><summary>Assembly Loading</summary><div class="dbody">
+      <p>Assemblies load on demand from the app folder and the <code>.deps.json</code> graph. For plugins, use <code>AssemblyLoadContext</code> to load (and unload) assemblies in isolation, avoiding version conflicts.</p>
+      <pre data-lang="csharp" data-file="Plugin.cs">var alc = new AssemblyLoadContext("plugin", isCollectible: true);
+Assembly asm = alc.LoadFromAssemblyPath(Path.GetFullPath("Plugins/Reports.dll"));
+alc.Unload();</pre>
+    </div></details>
+
+    <details class="qa"><summary>Reflection</summary><div class="dbody">
+      <p>Reads type metadata and invokes members at run time (used by DI, model binding, serializers, EF Core). It is slower and a problem for trimming and Native AOT; modern .NET offers <b>source generators</b> (<code>System.Text.Json</code>, <code>[LoggerMessage]</code>, <code>[GeneratedRegex]</code>) as a faster, AOT-safe replacement.</p>
+    </div></details>
+
+    <details class="qa"><summary>Attributes</summary><div class="dbody">
+      <p>Metadata on code read by the framework through reflection: <code>[ApiController]</code>, <code>[Route]</code>, <code>[Authorize]</code>, <code>[Required]</code>, <code>[JsonPropertyName]</code>. Custom attributes derive from <code>Attribute</code>.</p>
+    </div></details>
+
+    <details class="qa"><summary>Serialization / Deserialization</summary><div class="dbody">
+      <p>Converting objects to and from text or bytes (JSON, XML, Protobuf, MessagePack). ASP.NET Core serialises request/response bodies for you using the configured JSON options. Never deserialise untrusted data with unsafe formatters (<code>BinaryFormatter</code> is removed).</p>
+    </div></details>
+
+    <details class="qa"><summary>System.Text.Json</summary><div class="dbody">
+      <p>The built-in, fast, low-allocation JSON library (default in ASP.NET Core; Newtonsoft is optional). Case-insensitive and camelCase for web defaults, strict by default (no comments or trailing commas), with source-generation support.</p>
+      <pre data-lang="csharp" data-file="Json.cs">public record Product([property: JsonPropertyName("sku")] string Code, decimal Price,
+                      [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Note);
+
+var json = JsonSerializer.Serialize(new Product("A1", 9.5m, null), JsonSerializerOptions.Web);
+var back = JsonSerializer.Deserialize&lt;Product&gt;(json, JsonSerializerOptions.Web);
+
+[JsonSerializable(typeof(Product))] public partial class AppJson : JsonSerializerContext { }  // source-gen</pre>
+    </div></details>
+
+    <details class="qa"><summary>JSON Configuration</summary><div class="dbody">
+      <p>Configure the JSON options for controllers or minimal APIs in one place: naming policy, enum-as-string converters, null handling, circular reference handling.</p>
+      <pre data-lang="csharp" data-file="JsonOptions.cs">builder.Services.ConfigureHttpJsonOptions(o =&gt;
+{
+    o.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+    o.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    o.SerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
+});
+// For MVC controllers: builder.Services.AddControllers().AddJsonOptions(...)</pre>
+    </div></details>
+  </section>
+
+  <section class="topic" id="caching" data-nav="Caching and session" data-group="6 · Project & runtime" data-level="i">
+    <h2>Caching and session <span class="badge i">Mid</span></h2>
+
+    <details class="qa"><summary>Caching</summary><div class="dbody">
+      <p>Store expensive-to-compute or slow-to-fetch results close to the consumer. Decide the key, the expiry (absolute or sliding), and how to invalidate. The hard parts are stale data and cache stampedes (many callers rebuilding the same item at once).</p>
+    </div></details>
+
+    <details class="qa"><summary>In-Memory Cache</summary><div class="dbody">
+      <p><code>IMemoryCache</code>: fast, per-process, lost on restart, not shared between instances (so each node has its own copy). Good for reference data on single servers or as an L1 cache.</p>
+      <pre data-lang="csharp" data-file="MemoryCache.cs">builder.Services.AddMemoryCache();
+
+public async Task&lt;Product?&gt; GetAsync(int id)
+    =&gt; await cache.GetOrCreateAsync($"product:{id}", async entry =&gt;
+    {
+        entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(5);
+        entry.SetSize(1);
+        return await repo.FindAsync(id);
+    });</pre>
+    </div></details>
+
+    <details class="qa"><summary>Distributed Cache</summary><div class="dbody">
+      <p><code>IDistributedCache</code> stores bytes/strings in an external store shared by all instances (Redis, SQL Server, NCache). Slower than memory (network, serialisation) but consistent across a scaled-out app and survives restarts. .NET 9 adds <code>HybridCache</code> combining L1 memory and L2 distributed with stampede protection.</p>
+    </div></details>
+
+    <details class="qa"><summary>Redis Cache</summary><div class="dbody">
+      <p>An in-memory key-value store used as the distributed cache, session store, and for pub/sub and rate-limit counters.</p>
+      <pre data-lang="csharp" data-file="Redis.cs">builder.Services.AddStackExchangeRedisCache(o =&gt; { o.Configuration = "localhost:6379"; o.InstanceName = "shop:"; });
+
+await cache.SetStringAsync("greeting", "hello", new DistributedCacheEntryOptions
+    { AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(10) });
+string? v = await cache.GetStringAsync("greeting");</pre>
+    </div></details>
+
+    <details class="qa"><summary>Session Management</summary><div class="dbody">
+      <p>Server-side per-user state keyed by a cookie (<code>AddSession</code>/<code>UseSession</code>). With several servers it needs a distributed cache. For APIs prefer stateless tokens (JWT) so any instance can serve any request.</p>
+    </div></details>
+  </section>
+
+  <div class="part-title">Part 7 &mdash; Entity Framework Core</div>
+
+  <section class="topic" id="efcore" data-nav="Entity Framework Core" data-group="7 · EF Core" data-level="i">
+    <h2>Entity Framework Core <span class="badge i">Mid</span></h2>
+
+    <details class="qa"><summary>Entity Framework Core</summary><div class="dbody">
+      <p>An object-relational mapper: write LINQ over C# classes, EF translates to SQL, tracks changes and saves them. Providers exist for SQL Server, PostgreSQL, SQLite, MySQL, Cosmos DB and more.</p>
+    </div></details>
+
+    <details class="qa"><summary>DbContext</summary><div class="dbody">
+      <p>A session with the database and a <b>unit of work</b>: it holds the model configuration, change tracker, and connection. It is <b>not thread-safe</b> and designed to be short-lived; register as scoped (<code>AddDbContext</code>), or use <code>AddDbContextPool</code> for reuse.</p>
+      <pre data-lang="csharp" data-file="AppDbContext.cs">public class AppDbContext(DbContextOptions&lt;AppDbContext&gt; options) : DbContext(options)
+{
+    public DbSet&lt;Customer&gt; Customers =&gt; Set&lt;Customer&gt;();
+    public DbSet&lt;Order&gt; Orders =&gt; Set&lt;Order&gt;();
+    protected override void OnModelCreating(ModelBuilder b) =&gt; b.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+}
+builder.Services.AddDbContext&lt;AppDbContext&gt;(o =&gt; o.UseSqlServer(builder.Configuration.GetConnectionString("Default")));</pre>
+    </div></details>
+
+    <details class="qa"><summary>DbSet</summary><div class="dbody">
+      <p><code>DbSet&lt;T&gt;</code> represents a table/collection of entities: query it with LINQ and change it with <code>Add</code>, <code>Update</code>, <code>Remove</code>. Nothing is written until <code>SaveChanges</code>.</p>
+    </div></details>
+
+    <details class="qa"><summary>Code First</summary><div class="dbody">
+      <p>You define entity classes and configuration in C#, and migrations generate and evolve the database. Best for new systems and for keeping schema in source control.</p>
+    </div></details>
+
+    <details class="qa"><summary>Database First</summary><div class="dbody">
+      <p>You start from an existing database and generate the model with <code>dotnet ef dbcontext scaffold</code>. Suits legacy databases owned by DBAs; re-scaffold when the schema changes, and keep custom code in partial classes.</p>
+      <pre data-lang="bash" data-file="Terminal">dotnet ef dbcontext scaffold "Server=.;Database=Shop;Trusted_Connection=True;" Microsoft.EntityFrameworkCore.SqlServer -o Models</pre>
+    </div></details>
+
+    <details class="qa"><summary>Migrations</summary><div class="dbody">
+      <p>Versioned, source-controlled schema changes generated from model differences. Review the generated code, apply with the CLI, a generated SQL script, or an idempotent bundle in CD. Avoid auto-migrating on startup in multi-instance production.</p>
+      <pre data-lang="bash" data-file="Terminal">dotnet ef migrations add AddOrderStatus
+dotnet ef database update
+dotnet ef migrations script --idempotent -o deploy.sql
+dotnet ef migrations bundle</pre>
+    </div></details>
+
+    <details class="qa"><summary>Change Tracking</summary><div class="dbody">
+      <p>The context snapshots entities it loads and, on <code>SaveChanges</code>, compares them to generate <code>INSERT/UPDATE/DELETE</code>. Entity states: <code>Detached, Unchanged, Added, Modified, Deleted</code>.</p>
+      <pre data-lang="csharp" data-file="Tracking.cs">var order = await db.Orders.FindAsync(id);
+order!.Status = "Shipped";                       // tracked: state = Modified
+await db.SaveChangesAsync();                      // UPDATE Orders SET Status = ...</pre>
+    </div></details>
+
+    <details class="qa"><summary>Tracking vs No-Tracking</summary><div class="dbody">
+      <p><b>Tracking</b> (default) lets you edit and save, and returns the same instance for the same key (identity resolution). <b>No-tracking</b> skips this bookkeeping so read-only queries use less memory and CPU. Use no-tracking for reads and tracking for updates.</p>
+    </div></details>
+
+    <details class="qa"><summary>AsNoTracking</summary><div class="dbody">
+      <pre data-lang="csharp" data-file="NoTracking.cs">var list = await db.Products.AsNoTracking().Where(p =&gt; p.Active).ToListAsync(ct);
+// Make it the default for a read-heavy context:
+// optionsBuilder.UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking);</pre>
+    </div></details>
+
+    <details class="qa"><summary>Eager Loading</summary><div class="dbody">
+      <p>Load related data in the same query with <code>Include</code>. One round trip, but joins can multiply rows; use <code>AsSplitQuery()</code> for large collection includes.</p>
+    </div></details>
+
+    <details class="qa"><summary>Lazy Loading</summary><div class="dbody">
+      <p>Related data is loaded on first access via proxies (<code>UseLazyLoadingProxies</code> and virtual navigation properties). Convenient, but easily causes the <b>N+1 query problem</b> and is off by default; prefer eager or explicit loading.</p>
+    </div></details>
+
+    <details class="qa"><summary>Explicit Loading</summary><div class="dbody">
+      <p>Load related data on demand with <code>Entry(...).Collection(...).LoadAsync()</code> or <code>.Reference(...)</code>; you decide when, with no proxies.</p>
+      <pre data-lang="csharp" data-file="ExplicitLoad.cs">var customer = await db.Customers.FindAsync(id);
+await db.Entry(customer!).Collection(c =&gt; c.Orders).LoadAsync();</pre>
+    </div></details>
+
+    <details class="qa"><summary>Include / ThenInclude</summary><div class="dbody">
+      <pre data-lang="csharp" data-file="Include.cs">var orders = await db.Orders
+    .Include(o =&gt; o.Customer)
+    .Include(o =&gt; o.Lines).ThenInclude(l =&gt; l.Product)
+    .AsNoTracking()
+    .AsSplitQuery()
+    .Where(o =&gt; o.Id == id)
+    .ToListAsync(ct);
+
+// Often better: project only what you need
+var dto = await db.Orders.Where(o =&gt; o.Id == id)
+    .Select(o =&gt; new OrderDto(o.Id, o.Customer.Name, o.Lines.Sum(l =&gt; l.Qty * l.Price)))
+    .FirstOrDefaultAsync(ct);</pre>
+    </div></details>
+
+    <details class="qa"><summary>Transactions</summary><div class="dbody">
+      <p><code>SaveChanges</code> is already one transaction. For several saves, or work spanning more than the context, use <code>BeginTransactionAsync</code> and commit; roll back on failure. With retry-on-failure execution strategies wrap the whole unit in <code>CreateExecutionStrategy().ExecuteAsync</code>.</p>
+      <pre data-lang="csharp" data-file="Transaction.cs">await using var tx = await db.Database.BeginTransactionAsync(ct);
+try
+{
+    db.Orders.Add(order); await db.SaveChangesAsync(ct);
+    await payments.ChargeAsync(order.Id, ct);
+    await tx.CommitAsync(ct);
+}
+catch { await tx.RollbackAsync(ct); throw; }</pre>
+    </div></details>
+
+    <details class="qa"><summary>LINQ with EF Core</summary><div class="dbody">
+      <p>LINQ over <code>DbSet</code> is translated to SQL when the query is enumerated. Anything that cannot be translated (custom methods) fails in current versions instead of silently running in memory. Inspect SQL with <code>ToQueryString()</code> or logging.</p>
+    </div></details>
+
+    <details class="qa"><summary>IQueryable vs IEnumerable</summary><div class="dbody">
+      <div class="tblwrap"><table><tr><th></th><th>IQueryable&lt;T&gt;</th><th>IEnumerable&lt;T&gt;</th></tr>
+        <tr><td>Executes</td><td>In the data source (SQL)</td><td>In memory</td></tr>
+        <tr><td>Filter</td><td>Becomes <code>WHERE</code></td><td>Runs C# after fetching everything</td></tr>
+        <tr><td>Input</td><td><code>Expression&lt;Func&lt;&gt;&gt;</code></td><td><code>Func&lt;&gt;</code></td></tr></table></div>
+      <div class="warn"><b>Common bug</b>Calling <code>ToList()</code> or <code>AsEnumerable()</code> before <code>Where</code> loads the whole table. Filter, sort and page on <code>IQueryable</code> first, then materialise.</div>
+    </div></details>
+
+    <details class="qa"><summary>Repository Pattern</summary><div class="dbody">
+      <p>Hides data access behind an interface. With EF Core, <code>DbContext</code>/<code>DbSet</code> already behave like a unit of work and repository, so a generic repository on top often adds little and hides useful features (<code>Include</code>, projections). Use specific repositories or query services when you need abstraction or easy faking.</p>
+    </div></details>
+
+    <details class="qa"><summary>Unit of Work Pattern</summary><div class="dbody">
+      <p>Groups changes into one atomic commit. EF Core's <code>DbContext.SaveChanges</code> is that unit of work. If you wrap it, expose a single <code>SaveChangesAsync</code> shared by all repositories in the request scope.</p>
+    </div></details>
+
+    <details class="qa"><summary>Connection Pooling</summary><div class="dbody">
+      <p>ADO.NET keeps physical database connections in a pool keyed by connection string; opening/closing a <code>SqlConnection</code> is cheap because it just rents and returns one. Open late, close early (dispose), avoid leaks (they exhaust the pool and cause timeouts), and size <code>Max Pool Size</code> to the database's limit. <code>AddDbContextPool</code> additionally pools <code>DbContext</code> objects.</p>
+    </div></details>
+
+    <details class="qa"><summary>Performance Optimization</summary><div class="dbody">
+      <ul>
+        <li>Use <code>AsNoTracking</code> and projection (<code>Select</code>) for reads; fetch only needed columns.</li>
+        <li>Avoid N+1 queries: <code>Include</code>, projection, or a single query for a batch.</li>
+        <li>Page with <code>Skip/Take</code> (or keyset pagination for large tables) and always order first.</li>
+        <li>Add database indexes for filter and join columns; check execution plans.</li>
+        <li>Use <code>ExecuteUpdateAsync</code>/<code>ExecuteDeleteAsync</code> for bulk changes, and compiled queries on hot paths.</li>
+        <li>Use async APIs, pass <code>CancellationToken</code>, and cache stable reference data.</li>
+        <li>Keep <code>DbContext</code> short-lived and never share it between threads.</li>
+      </ul>
+    </div></details>
+  </section>
+
+  <div class="part-title">Part 8 &mdash; Operations and testing</div>
+
+  <section class="topic" id="ops" data-nav="Health checks, Docker and testing" data-group="8 · Operations & testing" data-level="i">
+    <h2>Health checks, Docker and testing <span class="badge i">Mid</span></h2>
+
+    <details class="qa"><summary>Health Checks</summary><div class="dbody">
+      <p>Endpoints that report whether the app and its dependencies work, used by load balancers, Kubernetes probes and monitors. Separate <b>liveness</b> (process is up; no dependency checks) from <b>readiness</b> (can serve traffic; checks DB, cache).</p>
+      <pre data-lang="csharp" data-file="Health.cs">builder.Services.AddHealthChecks()
+    .AddSqlServer(builder.Configuration.GetConnectionString("Default")!, tags: new[] { "ready" })
+    .AddRedis("localhost:6379", tags: new[] { "ready" });
+
+app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ =&gt; false });
+app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = c =&gt; c.Tags.Contains("ready") });</pre>
+    </div></details>
+
+    <details class="qa"><summary>Docker / Containerization</summary><div class="dbody">
+      <p>Package the app and runtime into an image that runs identically everywhere. Use a multi-stage build (SDK to build, small ASP.NET runtime image to run), run as non-root, pass configuration through environment variables, and keep secrets out of the image. Since .NET 8 the default container port is 8080.</p>
+      <pre data-lang="plain" data-file="Dockerfile">FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+COPY *.csproj .
+RUN dotnet restore
+COPY . .
+RUN dotnet publish -c Release -o /app --no-restore
+
+FROM mcr.microsoft.com/dotnet/aspnet:8.0
+WORKDIR /app
+COPY --from=build /app .
+USER app
+ENV ASPNETCORE_HTTP_PORTS=8080
+EXPOSE 8080
+ENTRYPOINT ["dotnet", "MyApp.dll"]</pre>
+    </div></details>
+
+    <details class="qa"><summary>Unit Testing</summary><div class="dbody">
+      <p>Test one class in isolation, fast and deterministic, with xUnit/NUnit/MSTest. Inject fakes for I/O. Name tests by behaviour and use Arrange-Act-Assert.</p>
+      <pre data-lang="csharp" data-file="UnitTest.cs">public class PriceServiceTests
+{
+    [Fact]
+    public void ApplyDiscount_TenPercent_ReducesTotal()
+    {
+        var svc = new PriceService();
+        Assert.Equal(90m, svc.ApplyDiscount(100m, 0.10m));
+    }
+}</pre>
+    </div></details>
+
+    <details class="qa"><summary>Integration Testing</summary><div class="dbody">
+      <p>Test the app with real wiring: <code>WebApplicationFactory&lt;Program&gt;</code> hosts it in memory, so you call real endpoints with an <code>HttpClient</code>. Replace external dependencies (database, queue) in the DI container, or use real ones in containers (Testcontainers). EF Core's in-memory provider does not behave like a relational database, so prefer SQLite in-memory or Testcontainers.</p>
+      <pre data-lang="csharp" data-file="IntegrationTest.cs">public class OrdersApiTests(WebApplicationFactory&lt;Program&gt; factory) : IClassFixture&lt;WebApplicationFactory&lt;Program&gt;&gt;
+{
+    [Fact]
+    public async Task GetOrders_ReturnsOk()
+    {
+        var client = factory.WithWebHostBuilder(b =&gt; b.ConfigureServices(s =&gt; { /* swap services */ })).CreateClient();
+        var res = await client.GetAsync("/api/orders");
+        res.EnsureSuccessStatusCode();
+    }
+}
+// Program.cs needs: public partial class Program { }</pre>
+    </div></details>
+
+    <details class="qa"><summary>Mocking</summary><div class="dbody">
+      <p>Fake collaborators to isolate the unit (Moq, NSubstitute). Mock your own interfaces at boundaries (repositories, gateways, clock); do not mock <code>DbContext</code> or types you do not own, and do not over-verify internal calls.</p>
+      <pre data-lang="csharp" data-file="Mocking.cs">var repo = Substitute.For&lt;IOrderRepository&gt;();
+repo.FindAsync(1, Arg.Any&lt;CancellationToken&gt;()).Returns(new Order { Id = 1 });
+var svc = new OrderService(repo, NullLogger&lt;OrderService&gt;.Instance);
+var order = await svc.GetAsync(1);
+await repo.Received(1).FindAsync(1, Arg.Any&lt;CancellationToken&gt;());</pre>
+    </div></details>
+  </section>
+
+  <section class="topic" id="next" data-nav="Where to go next" data-group="Resources" data-level="b">
+    <h2>Where to go next <span class="badge b">Roadmap</span></h2>
+    <p>Revisit the <a href="CSharp-Fundamentals-Topics.html">C# Fundamentals</a> topics, then continue to <a href="ASP.NET-Core-Web-API-Topics.html">ASP.NET Core Web API</a> topics. For long-form lessons, labs and quizzes see <a href="ASP.NET-Core-Concepts-Guide.html">ASP.NET Core Concepts</a>, <a href="SQL-Server-Database-Design-Guide.html">SQL Server &amp; DB design</a> and <a href="Cloud-Fundamentals-Guide.html">Cloud</a>.</p>
+  </section>
+
+</main>
+</div>
+
+<script src="assets/guide.js"></script>
+</body>
+</html>
