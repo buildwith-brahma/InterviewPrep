@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Interview Prep Hub - C#, .NET, ASP.NET Core, SQL, AngularJS, React, Cloud, Networking, Delivery, Leadership</title>
+<title>FullStack Prep Hub - C#, .NET, ASP.NET Core, SQL, AngularJS, React, Cloud, Networking, Delivery, Leadership</title>
 <style>
 :root{--bg:#f4f6fa;--surface:#fff;--surface2:#eef1f7;--border:#dde2ec;--text:#1d2433;--muted:#5b667a;--accent:#512bd4;--bar:#161a27;--bar-text:#b9c0d4}
 body.dark{--bg:#0f1219;--surface:#181c27;--surface2:#202534;--border:#2a3042;--text:#e4e8f2;--muted:#9aa4bb;--accent:#9b84f5;--bar:#0b0d13}
@@ -76,7 +76,7 @@ h3{margin:34px 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:1.4
 <body>
 
 <header>
-  <div class="logo" id="logo" title="Back to the hub">Interview Prep Hub</div>
+  <div class="logo" id="logo" title="Back to the hub">FullStack Prep Hub</div>
   <nav id="tabs"></nav>
   <div class="tools">
     <a id="newtab" href="#" target="_blank" rel="noopener" title="Open the current guide in its own tab">Open in new tab</a>
@@ -88,7 +88,7 @@ h3{margin:34px 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:1.4
   <div id="home">
     <div class="wrap">
       <div class="hero">
-        <h1>Interview Prep Hub</h1>
+        <h1>FullStack Prep Hub</h1>
         <p>One page to reach all fifteen guides without opening each file by hand. Pick a guide below or use the tabs at the top; each guide keeps its own sidebar and search. Three are topic-by-topic checklists for C#, modern .NET and Web API, and one is a complete Design Patterns guide.</p>
       </div>
       <div class="grid" id="cards"></div>
@@ -208,11 +208,11 @@ h3{margin:34px 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:1.4
         f.addEventListener('load', function () { syncTheme(f); });
       }
       $('#newtab').href = g.file; $('#newtab').style.display = '';
-      document.title = g.title + ' - Interview Prep Hub';
+      document.title = g.title + ' - FullStack Prep Hub';
       if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
     } else {
       $('#newtab').style.display = 'none';
-      document.title = 'Interview Prep Hub';
+      document.title = 'FullStack Prep Hub';
       if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     }
   }
