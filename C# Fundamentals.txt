@@ -1,0 +1,120 @@
+C# Fundamentals
+
+* Value Types vs Reference Types
+* Stack vs Heap
+* Variables and Data Types
+* Boxing and Unboxing
+* var, dynamic, object
+* Nullable Types
+* Strings and String Immutability
+* StringBuilder
+* Operators
+* Control Statements
+* Arrays
+* Collections
+* List<T>
+* Dictionary<TKey,TValue>
+* HashSet<T>
+* Queue<T> / Stack<T>
+* Generics
+
+\----------------------------
+
+* Classes and Objects
+* Constructors
+* Static Classes / Members
+* Access Modifiers
+* Encapsulation
+* Inheritance
+* Polymorphism
+* Abstraction
+* Interfaces
+* Abstract Classes
+* Method Overloading
+* Method Overriding
+* virtual, override, new
+* ref, out, in
+* const vs readonly
+* Properties
+* Indexers
+* Enums
+* Structs
+* Records
+* Sealed Classes
+* Partial Classes
+* Extension Methods
+
+\-----------------------------
+
+* Delegates
+* Multicast Delegates
+* Events
+* Lambda Expressions
+* Anonymous Methods
+* LINQ
+* IEnumerable
+* IQueryable
+* ICollection
+* IList
+* Deferred Execution
+* Immediate Execution
+* LINQ Select, Where, GroupBy, Join
+* Exception Handling
+* Custom Exceptions
+* try-catch-finally
+* throw vs throw ex
+* IDisposable
+* using Statement
+* Garbage Collection
+* Managed vs Unmanaged Code
+* Finalizers
+* IDisposable / Dispose Pattern
+* Async/Await
+* Task / Task<T>
+* Task.WhenAll
+* Task.WhenAny
+* Parallel Programming
+* Multithreading
+* Thread vs Task
+* Thread Safety
+* Locking
+* lock
+* Deadlocks
+* Race Conditions
+* Concurrent Collections
+* Dependency Injection
+* SOLID Principles
+* Design Patterns
+* Singleton Pattern
+* Factory Pattern
+* Repository Pattern
+* Dependency Inversion
+* Clean Code Principles
+* Reflection
+* Attributes
+* Serialization / Deserialization
+* JSON
+* Regular Expressions
+* File Handling
+* Streams
+* Memory Management
+* Span / Memory
+* Nullable Reference Types
+* Pattern Matching
+* Expression Trees
+* Generics Constraints
+* Covariance / Contravariance
+* Events vs Delegates
+* Shallow Copy vs Deep Copy
+* Equals() vs ==
+* GetHashCode()
+* ReferenceEquals()
+* is vs as
+* String vs StringBuilder
+* Dispose() vs Finalizer
+* Immutable Objects
+* C# Version Features
+* Unit Testing
+* Mocking
+* Performance Optimization
+

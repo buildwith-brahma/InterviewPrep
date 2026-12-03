@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentic AI, Coding Assistants & Model Context Protocol (MCP) Guide</title>
+<link rel="stylesheet" href="assets/guide.css">
+<style>
+:root{--accent:#8b5cf6;--accent-soft:#ede9fe}
+body.dark{--accent:#a78bfa;--accent-soft:#2e1065}
+.hero{background:linear-gradient(135deg,#2e1065,#6d28d9 55%,#8b5cf6)}
+</style>
+</head>
+<body>
+
+<aside id="sidebar">
+  <div class="brand"><h1>Agentic AI & MCP</h1><small>Tools &rarr; Prompt Eng &rarr; Commands &rarr; MCP Core &rarr; GitHub/Jira/Figma &rarr; Quiz</small></div>
+  <div class="search"><input id="search" type="search" placeholder="Search AI & MCP concepts ( press / )" autocomplete="off"><div id="search-results"></div></div>
+  <nav id="nav"></nav>
+</aside>
+
+<div id="main">
+  <div id="topbar">
+    <button id="menu-btn" type="button">Menu</button>
+    <div class="prog"><i id="progress"></i></div>
+    <button id="expand-all" type="button">Expand all</button>
+    <button id="collapse-all" type="button">Collapse all</button>
+    <button id="theme-btn" type="button">Dark / Light</button>
+  </div>
+
+  <main id="content">
+
+  <div class="hero" id="top">
+    <h1>Agentic AI, AI Coding Assistants &amp; Model Context Protocol (MCP)</h1>
+    <p>The definitive guide to 2025–2026 AI-assisted software engineering: Master autonomous coding tools (<b>GitHub Copilot</b>, <b>Claude Code</b>, <b>Roo Code / Cline</b>, <b>Cursor AI</b>, <b>Windsurf</b>), master <b>prompt engineering for agentic loops</b>, command cheatsheets, and deep dive into the <b>Model Context Protocol (MCP)</b> with live setups connecting <b>GitHub</b>, <b>Atlassian Jira</b>, <b>Confluence</b>, and <b>Figma</b>.</p>
+    <div class="chips"><span>Copilot &middot; Claude Code &middot; Roo Code &middot; Cursor</span><span>Prompt Engineering &middot; Rules Files</span><span>Agentic Loops &middot; ReAct</span><span>MCP Architecture &middot; Tools &middot; Resources</span><span>GitHub MCP &middot; Jira MCP &middot; Confluence MCP &middot; Figma MCP</span><span>Interview Q&amp;A</span></div>
+  </div>
+
+  <section class="topic" id="how-to-use" data-nav="How to use this guide" data-group="Start here">
+    <h2>How to use this guide</h2>
+    <div class="grid3">
+      <div class="card"><h4>1. Compare AI Coding Tools</h4><p>Understand how GitHub Copilot, Claude Code, Roo Code, and Cursor AI differ in agentic loops, workspace indexing, terminal access, and cost efficiency.</p></div>
+      <div class="card"><h4>2. Master Prompting &amp; Rules</h4><p>Learn context-driven prompting, `.cursorrules`, `.clinerules`, `.roomodes`, spec-driven prompting, and preventing hallucination.</p></div>
+      <div class="card"><h4>3. Connect MCP to Real Workflows</h4><p>Set up Anthropic's Model Context Protocol (MCP) to seamlessly link your coding agent directly to GitHub PRs, Jira tickets, Confluence docs, and Figma designs.</p></div>
+    </div>
+  </section>
+
+  <div class="part-title">Part 1 &mdash; The AI Coding Assistant Landscape</div>
+
+  <section class="topic" id="tool-comparison" data-nav="Comparing Copilot, Claude, Roo Code & Cursor" data-group="1 · AI Tools" data-level="b">
+    <h2>AI Coding Assistants Compared <span class="badge b">Basic</span></h2>
+    <p>Modern AI coding tools have evolved from simple line completion into <b>Agentic Autonomous Assistants</b> capable of planning, reading workspaces, editing multiple files, executing shell commands, and debugging errors in self-healing loops.</p>
+    
+    <div class="tblwrap"><table>
+      <tr><th>Tool</th><th>Primary Nature</th><th>Key Strengths</th><th>Best Use Case</th><th>Config / Rules File</th></tr>
+      <tr><td><b>GitHub Copilot</b></td><td>Inline completion + Chat + Copilot Edits</td><td>Seamless GitHub ecosystem, Enterprise compliance, @workspace indexing</td><td>Day-to-day autocomplete, PR summaries, multi-repo enterprise work</td><td><code>.github/copilot-instructions.md</code></td></tr>
+      <tr><td><b>Claude (Claude Code / Desktop)</b></td><td>Terminal Agent CLI / Desktop Canvas &amp; Artifacts</td><td>Superior reasoning (Claude 3.7 Sonnet / Opus), deeply analytical, native MCP creator</td><td>Terminal-first refactoring, large repo analysis, complex architecture</td><td><code>CLAUDE.md</code></td></tr>
+      <tr><td><b>Roo Code (Cline fork)</b></td><td>VS Code Autonomous Agent Extension</td><td>Custom Modes (Code, Architect, Ask, Test), BYO-API key (OpenRouter/Anthropic/Local Ollama), Token cost tracking</td><td>Granular cost control, local LLMs, fully customized prompt personas</td><td><code>.clinerules</code>, <code>.roomodes</code></td></tr>
+      <tr><td><b>Cursor AI</b></td><td>Dedicated AI-first IDE (VS Code Fork)</td><td>Composer (multi-file edits with <code>Ctrl+I</code>), fast codebase indexing (embeddings), inline diffs, deep context tags (<code>@Files</code>, <code>@Docs</code>, <code>@Web</code>)</td><td>Rapid full-stack feature development, multi-file refactoring, fast iteration</td><td><code>.cursorrules</code></td></tr>
+      <tr><td><b>Windsurf (Codeium)</b></td><td>AI IDE with Cascade Flows</td><td>Collaborative flow, real-time shared state awareness, smooth timeline checkpoints</td><td>Deep context tracking across long editing sessions</td><td><code>.windsurfrules</code></td></tr>
+    </table></div>
+
+    <h3>Evolution of AI Coding</h3>
+    <div class="diagram"><div class="dtitle">From Autocomplete to Agentic Collaboration</div>
+      <div class="flow">
+        <div class="node bad">1. Autocomplete<small>Single-line prediction (Tab)</small></div><span class="arrow">&rarr;</span>
+        <div class="node warn">2. Chat Assistant<small>Sidebar Q&amp;A, copy-paste code</small></div><span class="arrow">&rarr;</span>
+        <div class="node alt">3. Inline &amp; Multi-file Edits<small>Applies diffs straight to files</small></div><span class="arrow">&rarr;</span>
+        <div class="node ok">4. Agentic AI (MCP + Tools)<small>Plans &rarr; Reads repo &rarr; Calls APIs &rarr; Runs tests &rarr; Self-heals</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="topic" id="tool-deepdives" data-nav="Deep Dive: How each tool works" data-group="1 · AI Tools" data-level="i">
+    <h2>Deep Dive into Each Tool <span class="badge i">Intermediate</span></h2>
+
+    <h3>1. Cursor AI: The Modern Benchmark for AI IDEs</h3>
+    <p>Cursor is a fork of VS Code with deeply embedded AI primitives:</p>
+    <ul>
+      <li><b>Composer (<code>Ctrl + I</code> / <code>Cmd + I</code>):</b> Multi-file generation and refactoring engine. You describe a feature; it creates, edits, and coordinates multiple files simultaneously with visual inline diffs.</li>
+      <li><b>Cursor Chat (<code>Ctrl + L</code>):</b> Context-aware sidebar conversation with codebase search.</li>
+      <li><b>Inline Edit (<code>Ctrl + K</code>):</b> In-place code generation and modification on selected lines.</li>
+      <li><b>Context Mentions:</b> Use <code>@Files</code>, <code>@Folders</code>, <code>@Codebase</code> (vector embeddings of your workspace), <code>@Docs</code> (scraped third-party documentation), <code>@Git</code> (recent commits/diffs), and <code>@Web</code>.</li>
+    </ul>
+
+    <h3>2. Roo Code &amp; Cline: The Autonomous Extension</h3>
+    <p>Roo Code runs directly in stock VS Code or VSCodium without forcing a new editor:</p>
+    <ul>
+      <li><b>ReAct Loop:</b> Roo Code uses the Reasoning + Action cycle. It reads directory trees, inspects files, edits lines using diffs, executes terminal commands (like <code>npm test</code> or <code>dotnet build</code>), and observes compiler errors to fix itself.</li>
+      <li><b>Custom Modes:</b> Switch between <b>Code</b> (full autonomous edits), <b>Architect</b> (system design &amp; planning without editing), <b>Ask</b> (answering questions), and custom user-defined modes with isolated system prompts and tool access.</li>
+      <li><b>Flexible Model Switching:</b> Switch between Claude 3.7 Sonnet, GPT-4o, DeepSeek R1/V3, or local Ollama models on the fly with per-prompt cost tracking.</li>
+    </ul>
+
+    <h3>3. GitHub Copilot: The Enterprise Standard</h3>
+    <p>Deeply integrated into Visual Studio, VS Code, JetBrains, and GitHub.com:</p>
+    <ul>
+      <li><b>Copilot Edits:</b> Multi-file editing workspace inside VS Code.</li>
+      <li><b>Context Agents:</b> <code>@workspace</code> (indexes workspace symbols), <code>@vscode</code> (editor commands), <code>@terminal</code> (terminal context).</li>
+      <li><b>Slash Commands:</b> <code>/explain</code>, <code>/fix</code>, <code>/tests</code>, <code>/doc</code>, <code>/setupTests</code>, <code>/new</code>.</li>
+      <li><b>Copilot Pull Request Summaries:</b> Automated changelog and PR description generation on GitHub.com.</li>
+    </ul>
+
+    <h3>4. Claude Code: The Terminal Powerhouse</h3>
+    <p>Anthropic's CLI-based agent designed for terminal power users:</p>
+    <ul>
+      <li>Runs directly in your bash/zsh/PowerShell terminal (<code>claude</code>).</li>
+      <li>Reads git status, edits code across files, runs builds/linters, and commits changes natively.</li>
+      <li>Native support for Model Context Protocol (MCP) servers configured via <code>claude_desktop_config.json</code> or CLI flags.</li>
+    </ul>
+  </section>
+
+  <div class="part-title">Part 2 &mdash; Prompt Engineering for Coding Agents</div>
+
+  <section class="topic" id="prompt-engineering" data-nav="Prompt Engineering for AI Agents" data-group="2 · Prompting" data-level="i">
+    <h2>Prompt Engineering for Agentic Loops <span class="badge i">Intermediate</span></h2>
+    <p>Prompting an autonomous agent is fundamentally different from chatting with a chatbot. An agent takes actions (reads files, writes code, runs terminal commands). Bad prompts lead to <b>infinite loops, context degradation, token waste, and hallucinations</b>.</p>
+
+    <h3>The 5 Core Principles of Agentic Prompting</h3>
+    <div class="grid2">
+      <div class="card">
+        <h4>1. BLUF &amp; Context First</h4>
+        <p><b>Bottom Line Up Front:</b> State the exact goal in the first sentence. Specify the exact files, functions, and technologies involved before describing the requirements.</p>
+      </div>
+      <div class="card">
+        <h4>2. Constrain the Action Space</h4>
+        <p>Explicitly tell the model what <i>not</i> to touch: <code>"Do not refactor unrelated methods"</code>, <code>"Do not add external npm packages"</code>, <code>"Keep existing interfaces intact"</code>.</p>
+      </div>
+      <div class="card">
+        <h4>3. Spec-Driven &amp; Test-Driven (TDD)</h4>
+        <p>Give the agent the acceptance criteria or a failing unit test first. Tell the agent: <code>"1. Write the unit test. 2. Run the test and verify it fails. 3. Implement the feature. 4. Run the test and verify it passes."</code></p>
+      </div>
+      <div class="card">
+        <h4>4. Step-by-Step Chain of Thought (CoT)</h4>
+        <p>Ask the agent to output its execution plan before executing any tool or writing any file: <code>"First analyze the dependencies, provide a numbered 3-step plan, then execute step 1."</code></p>
+      </div>
+    </div>
+
+    <h3>Anatomy of a High-Performance Developer Prompt</h3>
+    <div class="snippet"><div class="stitle">Example: High-Performance Agentic Prompt</div><pre><code class="plain">### GOAL
+Add JWT refresh token rotation with sliding expiration to ASP.NET Core Web API.
+
+### CONTEXT &amp; CONSTRAINTS
+- Target files: `Services/AuthService.cs`, `Controllers/AuthController.cs`, `Models/RefreshToken.cs`
+- Database: EF Core 9 with PostgreSQL (use existing `AppDbContext`)
+- Security: Hash refresh tokens using SHA-256 before saving to DB. Revoke descendant tokens if a compromised token is reused.
+- Do NOT modify the `IJwtTokenGenerator` signature.
+
+### EXECUTION STEPS
+1. Inspect `Models/User.cs` and `AppDbContext.cs`.
+2. Create the `RefreshToken` entity with fields: Id, TokenHash, UserId, ExpiresAt, IsRevoked, ReplacedByToken.
+3. Update `AuthService` with `GenerateRefreshTokenAsync` and `RotateRefreshTokenAsync`.
+4. Run `dotnet build` to verify zero compilation errors.
+5. Create a xUnit test in `AuthServiceTests.cs` verifying token reuse triggers revocation.</code></pre></div>
+  </section>
+
+  <section class="topic" id="rules-files" data-nav="Project Rules (.cursorrules, .clinerules, CLAUDE.md)" data-group="2 · Prompting" data-level="i">
+    <h2>Rules Files: Configuring Persistent Agent Memory <span class="badge i">Intermediate</span></h2>
+    <p>Rules files allow you to encode architectural standards, coding conventions, and forbidden patterns once, so the AI follows them in every prompt automatically.</p>
+
+    <div class="tabs">
+      <div class="tab-nav">
+        <button class="tbtn on" type="button" data-tab="tab-cursorrules">.cursorrules</button>
+        <button class="tbtn" type="button" data-tab="tab-clinerules">.clinerules</button>
+        <button class="tbtn" type="button" data-tab="tab-claudemd">CLAUDE.md</button>
+        <button class="tbtn" type="button" data-tab="tab-copilot">copilot-instructions.md</button>
+      </div>
+      
+      <div class="tab-pane on" id="tab-cursorrules">
+        <div class="snippet"><div class="stitle">.cursorrules (placed in workspace root)</div><pre><code class="plain"># Project Rules for Cursor AI
+You are a Principal Full-Stack Engineer working on a .NET 9 + React 19 microservice architecture.
+
+## Code Standards
+- Use modern C# 12/13 features: primary constructors, collection expressions, pattern matching.
+- Always use nullable reference types (`#nullable enable`).
+- Follow CQRS with MediatR for all business logic.
+- React: Use TypeScript strict mode, functional components with hooks, Tailwind CSS for styling, TanStack Query for server state.
+
+## Constraints &amp; Discipline
+- Never leave TODOs or placeholder code.
+- Prefer minimal, surgical diffs. Do not rewrite entire files when modifying a single method.
+- Always validate input with FluentValidation.
+- Before claiming completion, run `dotnet test` and ensure all tests pass.</code></pre></div>
+      </div>
+
+      <div class="tab-pane" id="tab-clinerules">
+        <div class="snippet"><div class="stitle">.clinerules (placed in workspace root for Roo Code / Cline)</div><pre><code class="plain"># Roo Code / Cline Agent Rules
+
+## Operational Workflow
+1. When asked to implement a feature, FIRST read the existing directory structure and relevant files.
+2. Outline your plan before executing edits.
+3. After editing code, run the appropriate linter and test command (e.g. `npm test` or `dotnet test`).
+4. If a test fails, read the error output, explain the root cause, and apply a targeted fix.
+
+## Security Rules
+- NEVER commit secrets, API keys, or JWT private keys to git.
+- Always use parameterized queries (EF Core / Dapper) to prevent SQL Injection.
+- Ensure all API endpoints have appropriate `[Authorize]` attributes unless explicitly public.</code></pre></div>
+      </div>
+
+      <div class="tab-pane" id="tab-claudemd">
+        <div class="snippet"><div class="stitle">CLAUDE.md (placed in workspace root for Claude Code CLI)</div><pre><code class="plain"># CLAUDE.md - Build &amp; Development Guidelines
+
+## Commands
+- Build backend: `dotnet build`
+- Run backend tests: `dotnet test --filter Category=Unit`
+- Build frontend: `pnpm build`
+- Run frontend tests: `pnpm test:unit`
+- Lint: `pnpm lint`
+
+## Architecture
+- Clean Architecture: Domain &rarr; Application &rarr; Infrastructure &rarr; WebApi
+- Event-Driven messaging via MassTransit + RabbitMQ
+- All database migrations must be generated with `dotnet ef migrations add <Name>`</code></pre></div>
+      </div>
+
+      <div class="tab-pane" id="tab-copilot">
+        <div class="snippet"><div class="stitle">.github/copilot-instructions.md (for GitHub Copilot)</div><pre><code class="plain"># GitHub Copilot Custom Instructions
+- Use ASP.NET Core Minimal APIs for lightweight microservices.
+- Always implement structured logging using `ILogger&lt;T&gt;` with message templates (avoid string interpolation in logs).
+- Follow RESTful naming conventions: lowercase nouns, plural resources (`/api/v1/orders`).
+- Return `ProblemDetails` (RFC 7807) for all error responses.</code></pre></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="part-title">Part 3 &mdash; Command &amp; Shortcut Reference Cheatsheets</div>
+
+  <section class="topic" id="commands-cheatsheet" data-nav="Commands & Shortcuts Cheatsheet" data-group="3 · Cheatsheet" data-level="b">
+    <h2>Essential Commands &amp; Shortcuts <span class="badge b">Basic</span></h2>
+    <p>Quick lookup table for the most powerful shortcuts across all major AI coding tools:</p>
+
+    <div class="tblwrap"><table>
+      <tr><th>Action</th><th>Cursor AI</th><th>Roo Code / Cline</th><th>GitHub Copilot</th><th>Claude Code CLI</th></tr>
+      <tr><td><b>Trigger Inline Edit / Diff</b></td><td><code>Ctrl + K</code> / <code>Cmd + K</code></td><td>Click inline diff action</td><td><code>Ctrl + I</code> / <code>Cmd + I</code></td><td>Interactive CLI prompt</td></tr>
+      <tr><td><b>Open AI Chat</b></td><td><code>Ctrl + L</code> / <code>Cmd + L</code></td><td>Open Roo Code tab</td><td><code>Ctrl + Alt + I</code></td><td><code>claude</code> (Terminal)</td></tr>
+      <tr><td><b>Multi-file Composer / Agent</b></td><td><code>Ctrl + I</code> (Composer)</td><td>Select "Code" Mode</td><td>Copilot Edits pane</td><td>Autonomous loop</td></tr>
+      <tr><td><b>Context Mentions</b></td><td><code>@Files</code>, <code>@Codebase</code>, <code>@Docs</code>, <code>@Web</code></td><td><code>@file</code>, <code>@folder</code>, <code>@problems</code></td><td><code>@workspace</code>, <code>@vscode</code>, <code>@terminal</code></td><td>Relative paths / MCP</td></tr>
+      <tr><td><b>Explain Code</b></td><td>Select code &rarr; <code>Ctrl+L</code> &rarr; "Explain"</td><td>Select "Ask" Mode</td><td><code>/explain</code></td><td><code>claude "explain &lt;file&gt;"</code></td></tr>
+      <tr><td><b>Generate Tests</b></td><td>Highlight &rarr; <code>Ctrl+K</code> &rarr; "write tests"</td><td>Select "Test" Mode</td><td><code>/tests</code></td><td><code>claude "write tests for &lt;file&gt;"</code></td></tr>
+      <tr><td><b>Fix Error / Bug</b></td><td>Hover error &rarr; "Fix with AI"</td><td>Auto-analyzes terminal error</td><td><code>/fix</code></td><td><code>claude "fix build error"</code></td></tr>
+      <tr><td><b>MCP Server Support</b></td><td>Settings &rarr; Features &rarr; MCP</td><td>Settings &rarr; MCP Servers tab</td><td>GitHub Copilot Extensions</td><td><code>claude_desktop_config.json</code></td></tr>
+    </table></div>
+  </section>
+
+  <div class="part-title">Part 4 &mdash; Model Context Protocol (MCP) Deep Dive</div>
+
+  <section class="topic" id="mcp-architecture" data-nav="MCP Architecture & Primitives" data-group="4 · MCP Core" data-level="i">
+    <h2>What is the Model Context Protocol (MCP)? <span class="badge i">Intermediate</span></h2>
+    <p><b>Model Context Protocol (MCP)</b> is an open, standardized protocol introduced by Anthropic that enables AI models and coding agents to securely connect to external tools, data sources, and enterprise environments. Think of MCP as <b>"USB-C for AI Applications"</b>.</p>
+
+    <div class="diagram"><div class="dtitle">MCP Architecture: Host, Client, and Servers</div>
+      <div class="flow">
+        <div class="node ok">MCP Host / Client<small>Cursor, Claude Desktop, Roo Code, VS Code</small></div><span class="arrow">&harr; (JSON-RPC)</span>
+        <div class="node alt">MCP Protocol Layer<small>Stdio (Local process) / SSE (Remote HTTP)</small></div><span class="arrow">&harr;</span>
+        <div class="node warn">MCP Servers<small>GitHub, Jira, Confluence, Figma, Postgres, Filesystem</small></div>
+      </div>
+    </div>
+
+    <h3>The 3 Core Primitives of MCP</h3>
+    <div class="grid3">
+      <div class="card">
+        <h4>1. Tools (Actions)</h4>
+        <p>Executable functions that the AI model can invoke to perform operations in external systems (e.g., <code>create_pull_request</code>, <code>query_database</code>, <code>create_jira_issue</code>).</p>
+      </div>
+      <div class="card">
+        <h4>2. Resources (Context / Data)</h4>
+        <p>Read-only file-like data provided to the model via URIs (e.g., <code>github://repos/my-org/my-repo/pulls/42</code>, <code>figma://file/abc123xyz</code>, log files, schema definitions).</p>
+      </div>
+      <div class="card">
+        <h4>3. Prompts (Templates)</h4>
+        <p>Pre-packaged prompt templates exposed by the server with standardized parameters (e.g., a "code-review" prompt or "triage-incident" workflow).</p>
+      </div>
+    </div>
+
+    <h3>Transport Mechanisms</h3>
+    <ul>
+      <li><b>Stdio Transport:</b> The MCP Client spawns the MCP server as a local sub-process (e.g. <code>npx -y @modelcontextprotocol/server-github</code>) and communicates over standard input/output. Fast, secure, and isolated.</li>
+      <li><b>SSE (Server-Sent Events) Transport:</b> Communicates over HTTP with Server-Sent Events. Used when connecting to remote cloud-hosted MCP servers.</li>
+    </ul>
+  </section>
+
+  <div class="part-title">Part 5 &mdash; Enterprise MCP Integrations with Real Examples</div>
+
+  <section class="topic" id="mcp-config" data-nav="Configuring MCP Servers (mcp.json)" data-group="5 · Enterprise MCP" data-level="i">
+    <h2>Configuring MCP in Claude Desktop, Roo Code &amp; Cursor <span class="badge i">Intermediate</span></h2>
+    <p>MCP servers are configured via a simple JSON specification file. Below is the standard configuration file to link GitHub, Jira, Confluence, Figma, and Postgres in one unified environment:</p>
+
+    <div class="snippet"><div class="stitle">claude_desktop_config.json / mcp.json / Roo Code MCP Settings</div><pre><code class="json">{
+  "mcpServers": {
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "ghp_xxxxxxxxxxxxxxxxxxxx"
+      }
+    },
+    "atlassian-jira": {
+      "command": "npx",
+      "args": ["-y", "jira-mcp-server"],
+      "env": {
+        "JIRA_INSTANCE_URL": "https://mycompany.atlassian.net",
+        "JIRA_EMAIL": "developer@mycompany.com",
+        "JIRA_API_TOKEN": "ATATT3xFfGF0xxxxxxxxxxxx"
+      }
+    },
+    "confluence": {
+      "command": "npx",
+      "args": ["-y", "confluence-mcp-server"],
+      "env": {
+        "CONFLUENCE_INSTANCE_URL": "https://mycompany.atlassian.net/wiki",
+        "CONFLUENCE_EMAIL": "developer@mycompany.com",
+        "CONFLUENCE_API_TOKEN": "ATATT3xFfGF0xxxxxxxxxxxx"
+      }
+    },
+    "figma": {
+      "command": "npx",
+      "args": ["-y", "figma-mcp-server"],
+      "env": {
+        "FIGMA_ACCESS_TOKEN": "figd_xxxxxxxxxxxxxxxxxxxx"
+      }
+    },
+    "postgres": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-postgres", "postgresql://user:password@localhost:5432/orders_db"]
+    }
+  }
+}</code></pre></div>
+  </section>
+
+  <section class="topic" id="mcp-github" data-nav="1. GitHub MCP: PRs, Issues & Repos" data-group="5 · Enterprise MCP" data-level="a">
+    <h2>1. GitHub MCP: Automating PRs, Reviews &amp; Issues <span class="badge a">Advanced</span></h2>
+    <p>With the <b>GitHub MCP Server</b>, your coding agent directly searches repositories, reads issues, creates branches, commits code, and opens Pull Requests without switching to your browser.</p>
+
+    <div class="tblwrap"><table>
+      <tr><th>Exposed Tool</th><th>Description</th><th>Parameters</th></tr>
+      <tr><td><code>create_or_update_file</code></td><td>Creates or updates a single file in a remote repo</td><td><code>owner, repo, path, content, message, branch</code></td></tr>
+      <tr><td><code>create_pull_request</code></td><td>Opens a new PR with description</td><td><code>owner, repo, title, body, head, base</code></td></tr>
+      <tr><td><code>list_issues</code> / <code>get_issue</code></td><td>Fetches repository issues and comments</td><td><code>owner, repo, state, labels</code></td></tr>
+      <tr><td><code>search_code</code></td><td>Searches code across organizations</td><td><code>q</code></td></tr>
+    </table></div>
+
+    <div class="snippet"><div class="stitle">Real-World Workflow Prompt for GitHub MCP</div><pre><code class="plain">@github Fetch issue #142 from repository 'my-org/payment-service'. 
+Read the reported bug description, find the corresponding logic in our local workspace, 
+write a unit test that reproduces the bug, implement the fix, run all unit tests, 
+and then use GitHub MCP to create a PR titled 'fix: resolve race condition in refund webhook' 
+linking back to issue #142.</code></pre></div>
+  </section>
+
+  <section class="topic" id="mcp-jira" data-nav="2. Atlassian Jira MCP: Ticket-Driven Development" data-group="5 · Enterprise MCP" data-level="a">
+    <h2>2. Atlassian Jira MCP: Ticket-Driven Coding Workflows <span class="badge a">Advanced</span></h2>
+    <p>Connect your coding agent directly to your team's Jira board for automated story implementation, sprint status updates, and acceptance criteria verification.</p>
+
+    <div class="tblwrap"><table>
+      <tr><th>Exposed Tool</th><th>Description</th><th>Parameters</th></tr>
+      <tr><td><code>search_issues_jql</code></td><td>Runs JQL queries to find tickets assigned to you</td><td><code>jql: "assignee = currentUser() AND status = 'In Progress'"</code></td></tr>
+      <tr><td><code>get_issue_details</code></td><td>Extracts description, acceptance criteria, and attachments</td><td><code>issueKey: "PAY-104"</code></td></tr>
+      <tr><td><code>update_issue_status</code></td><td>Transitions Jira ticket (e.g., 'In Progress' &rarr; 'In Review')</td><td><code>issueKey, transitionId</code></td></tr>
+      <tr><td><code>add_comment</code></td><td>Posts implementation notes or test run results to the ticket</td><td><code>issueKey, commentBody</code></td></tr>
+    </table></div>
+
+    <div class="snippet"><div class="stitle">Real-World Workflow Prompt for Jira MCP</div><pre><code class="plain">@atlassian-jira Search for ticket 'CORE-205'. 
+1. Read the user story and Acceptance Criteria.
+2. Implement the required ASP.NET Core endpoint in `Controllers/UsersController.cs`.
+3. Add validation matching the Jira spec.
+4. Once tests pass, add a comment on ticket 'CORE-205' summarizing the implemented files and update the ticket status to 'In Code Review'.</code></pre></div>
+  </section>
+
+  <section class="topic" id="mcp-confluence" data-nav="3. Confluence MCP: Architecture & Docs Sync" data-group="5 · Enterprise MCP" data-level="a">
+    <h2>3. Confluence MCP: Living Architecture Documentation <span class="badge a">Advanced</span></h2>
+    <p>Prevent documentation drift by allowing your agent to search corporate architecture guidelines and automatically publish technical runbooks and API specifications to Confluence.</p>
+
+    <div class="tblwrap"><table>
+      <tr><th>Exposed Tool</th><th>Description</th><th>Use Case</th></tr>
+      <tr><td><code>search_confluence</code></td><td>Full-text search across corporate knowledge base</td><td>Find database naming standards, auth policies, or ADRs</td></tr>
+      <tr><td><code>get_page_content</code></td><td>Retrieves markdown / HTML page content</td><td>Read Architecture Decision Records (ADR-012)</td></tr>
+      <tr><td><code>create_or_update_page</code></td><td>Publishes documentation to a space</td><td>Auto-generate microservice runbooks &amp; deployment guides</td></tr>
+    </table></div>
+
+    <div class="snippet"><div class="stitle">Real-World Workflow Prompt for Confluence MCP</div><pre><code class="plain">@confluence Search our Engineering space for 'Microservice API Guidelines'. 
+Read the guidelines on Error Handling (RFC 7807) and Rate Limiting. 
+Verify that our new `OrderService` conforms to all mandatory rules. 
+Then generate a deployment runbook page under space 'CORE' titled 'OrderService v2 Runbook' with health check endpoints, environment variables, and rollback steps.</code></pre></div>
+  </section>
+
+  <section class="topic" id="mcp-figma" data-nav="4. Figma MCP: Design-to-Code Automation" data-group="5 · Enterprise MCP" data-level="a">
+    <h2>4. Figma MCP: Pixel-Perfect Design-to-Code <span class="badge a">Advanced</span></h2>
+    <p>Eliminate manual UI coding by connecting the AI agent directly to Figma design node trees. The agent inspects component hierarchy, layout auto-layout rules, typography, and color tokens, then emits clean React / Tailwind or Angular components.</p>
+
+    <div class="tblwrap"><table>
+      <tr><th>Exposed Tool</th><th>Description</th><th>Output / Capability</th></tr>
+      <tr><td><code>get_figma_file</code> / <code>get_node</code></td><td>Extracts JSON representation of design nodes</td><td>Padding, flexbox direction, border-radii, font styles</td></tr>
+      <tr><td><code>get_design_tokens</code></td><td>Extracts color palette, typography scales, spacing tokens</td><td>Generates <code>tailwind.config.js</code> or CSS custom properties</td></tr>
+      <tr><td><code>get_image_assets</code></td><td>Extracts SVG icons and WebP images from components</td><td>Downloads icons into project <code>assets/icons/</code></td></tr>
+    </table></div>
+
+    <div class="snippet"><div class="stitle">Real-World Workflow Prompt for Figma MCP</div><pre><code class="plain">@figma Inspect node '142:894' in Figma file 'https://figma.com/file/abc123xyz/CheckoutFlow'.
+Extract the 'PricingCard' component:
+1. Identify all color tokens, typography, auto-layout padding, and hover states.
+2. Generate a fully typed React 19 component `components/PricingCard.tsx` using Tailwind CSS.
+3. Match the exact responsive breakpoints and include Storybook stories in `PricingCard.stories.tsx`.</code></pre></div>
+  </section>
+
+  <div class="part-title">Part 6 &mdash; Interactive Quiz &amp; Interview Questions</div>
+
+  <section class="topic" id="quiz" data-nav="Interactive AI & MCP Quiz" data-group="6 · Quiz & Q&A" data-level="i">
+    <h2>Test Your Knowledge <span class="badge i">Quiz</span></h2>
+    <div class="quiz" id="ai-mcp-quiz"></div>
+  </section>
+
+  <section class="topic" id="interview-qa" data-nav="Senior AI & MCP Interview Q&A" data-group="6 · Quiz & Q&A" data-level="a">
+    <h2>Senior Interview Scenario Questions <span class="badge a">Advanced</span></h2>
+
+    <details class="qa"><summary><b>Q1: What is the Model Context Protocol (MCP) and why is it superior to custom AI plugins?</b></summary>
+      <div class="ans">
+        <p><b>Model Context Protocol (MCP)</b> is an open standard created by Anthropic that provides a unified, secure protocol (via JSON-RPC over stdio or SSE) for AI models to interact with external tools, resources, and prompts.</p>
+        <p><b>Why MCP is superior to ad-hoc plugins:</b></p>
+        <ul>
+          <li><b>Standardization:</b> A single MCP server (e.g. for GitHub or Jira) works identically across Cursor, Claude Desktop, Roo Code, VS Code, and custom agent backends. You write the tool once.</li>
+          <li><b>Security &amp; Isolation:</b> Local MCP servers run as isolated child processes communicating via stdio without exposing ports. Client applications control permission granting per tool invocation.</li>
+          <li><b>Dynamic Resource Discovery:</b> Models discover tools and resources at runtime via standardized schema negotiation (JSON Schema).</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="qa"><summary><b>Q2: How do you prevent context degradation and hallucinations during long autonomous agent runs?</b></summary>
+      <div class="ans">
+        <ul>
+          <li><b>Use Rules Files (.cursorrules, .clinerules, CLAUDE.md):</b> Enforce concise output, forbid modifying unrelated files, and set clear architectural boundaries.</li>
+          <li><b>Context Pruning:</b> Keep the active context window lean by using targeted file mentions (<code>@File</code>) rather than dumping entire folders into context.</li>
+          <li><b>Spec-First &amp; TDD Prompts:</b> Give the agent deterministic validation criteria (e.g., unit test suites or compiler checks like <code>dotnet build</code>). If the agent enters an invalid state, the test runner immediately provides corrective feedback.</li>
+          <li><b>Subagent Isolation:</b> Break complex tasks into distinct phases (Architect/Plan mode &rarr; Code mode &rarr; Test mode).</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="qa"><summary><b>Q3: What are the differences between Cursor AI, Roo Code (Cline), and Claude Code CLI?</b></summary>
+      <div class="ans">
+        <ul>
+          <li><b>Cursor AI:</b> Custom IDE fork optimized for ultra-fast multi-file editing (Composer), vector indexing of the codebase, and native inline UI diffing.</li>
+          <li><b>Roo Code / Cline:</b> Open VS Code extension with custom personas (Code, Architect, Ask), support for any LLM API provider (OpenRouter, Anthropic, Bedrock, Ollama), and real-time dollar-cost tracking.</li>
+          <li><b>Claude Code:</b> Pure terminal-based agent that operates directly on the CLI, git repositories, and shell commands without requiring a GUI.</li>
+        </ul>
+      </div>
+    </details>
+  </section>
+
+  </main>
+</div>
+
+<script src="assets/guide.js"></script>
+<script src="assets/concepts.js"></script>
+<script>
+(function() {
+  var quizData = [
+    {
+      q: "What does the Model Context Protocol (MCP) standardize?",
+      options: [
+        "How neural network weights are trained on GPU clusters",
+        "A universal JSON-RPC protocol for AI models to access external tools, resources, and prompt templates",
+        "A proprietary Microsoft protocol exclusive to Visual Studio",
+        "A replacement for HTTP/3"
+      ],
+      ans: 1,
+      why: "MCP is Anthropic's open standard allowing any AI model or client to securely interact with external tools (GitHub, Jira, DBs, etc.) via JSON-RPC."
+    },
+    {
+      q: "Which MCP primitive represents read-only file-like context identified by a URI?",
+      options: ["Tools", "Resources", "Prompts", "Transports"],
+      ans: 1,
+      why: "Resources in MCP are read-only contextual data sources (like files, logs, or API GET responses) identified by URIs."
+    },
+    {
+      q: "What is the primary purpose of a `.cursorrules` or `.clinerules` file in your repository?",
+      options: [
+        "To compile TypeScript code faster",
+        "To provide persistent project conventions, rules, and constraints to AI coding agents automatically",
+        "To block search engines from crawling the repository",
+        "To store encrypted API keys"
+      ],
+      ans: 1,
+      why: "Rules files act as persistent system prompt extensions that enforce code quality, architecture patterns, and constraints on the AI agent."
+    },
+    {
+      q: "In Cursor AI, which shortcut opens the multi-file editing Composer agent?",
+      options: ["Ctrl + Shift + P", "Ctrl + I / Cmd + I", "Ctrl + Space", "Alt + F4"],
+      ans: 1,
+      why: "Ctrl+I (Cmd+I on Mac) launches Cursor Composer for multi-file generation and refactoring."
+    },
+    {
+      q: "Which MCP transport method is used when running a local tool sub-process on the developer's machine?",
+      options: ["WebSockets", "Stdio (Standard Input/Output)", "gRPC", "Bluetooth"],
+      ans: 1,
+      why: "Stdio transport spawns the MCP server as a local child process and communicates securely over stdin/stdout."
+    }
+  ];
+
+  var container = document.getElementById('ai-mcp-quiz');
+  if (container) {
+    var html = '';
+    quizData.forEach(function(item, idx) {
+      html += '<div class="qitem" data-idx="' + idx + '">';
+      html += '<div class="qtitle"><b>Question ' + (idx + 1) + ':</b> ' + item.q + '</div>';
+      html += '<div class="qoptions">';
+      item.options.forEach(function(opt, optIdx) {
+        html += '<label class="qopt"><input type="radio" name="q' + idx + '" value="' + optIdx + '"> <span>' + opt + '</span></label>';
+      });
+      html += '</div>';
+      html += '<div class="qfeedback" style="display:none;margin-top:8px;padding:8px 12px;border-radius:6px;font-size:13.5px;"></div>';
+      html += '</div>';
+    });
+    html += '<button id="submit-ai-quiz" type="button" class="btn" style="margin-top:14px;background:var(--accent);color:#fff;padding:8px 18px;border:0;border-radius:6px;cursor:pointer;font-weight:600;">Check Answers</button>';
+    container.innerHTML = html;
+
+    document.getElementById('submit-ai-quiz').addEventListener('click', function() {
+      var score = 0;
+      quizData.forEach(function(item, idx) {
+        var sel = container.querySelector('input[name="q' + idx + '"]:checked');
+        var fb = container.querySelectorAll('.qfeedback')[idx];
+        fb.style.display = 'block';
+        if (sel && parseInt(sel.value, 10) === item.ans) {
+          score++;
+          fb.style.background = 'rgba(16,185,129,0.15)';
+          fb.style.border = '1px solid #10b981';
+          fb.innerHTML = '<b>Correct!</b> ' + item.why;
+        } else {
+          fb.style.background = 'rgba(239,68,68,0.15)';
+          fb.style.border = '1px solid #ef4444';
+          fb.innerHTML = '<b>Incorrect.</b> Correct answer: <i>' + item.options[item.ans] + '</i>. ' + item.why;
+        }
+      });
+    });
+  }
+})();
+</script>
+</body>
+</html>

@@ -89,12 +89,12 @@ h3{margin:34px 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:1.4
     <div class="wrap">
       <div class="hero">
         <h1>FullStack Prep Hub</h1>
-        <p>One page to reach all fifteen guides without opening each file by hand. Pick a guide below or use the tabs at the top; each guide keeps its own sidebar and search. Three are topic-by-topic checklists for C#, modern .NET and Web API, and one is a complete Design Patterns guide.</p>
+        <p>One page to reach all 18 guides without opening each file by hand. Pick a guide below or use the tabs at the top; each guide keeps its own sidebar and search. Includes new 2025–2026 trending tracks for <b>Agentic AI &amp; MCP</b>, <b>GenAI for .NET</b>, and <b>Docker/K8s Observability</b>.</p>
       </div>
       <div class="grid" id="cards"></div>
       <h3>Suggested learning order</h3>
       <div class="path" id="path"></div>
-      <div class="tip">Shortcuts: press <span class="kbd">1</span>-<span class="kbd">9</span> to jump to guides 1-9, <span class="kbd">0</span> for guide 10, <span class="kbd">-</span> 11, <span class="kbd">=</span> 12, <span class="kbd">[</span> 13, <span class="kbd">]</span> 14, <span class="kbd">;</span> 15, and <span class="kbd">Esc</span> or <span class="kbd">H</span> to return here (works while this page has focus; click the header first if a guide has captured the keyboard). Inside a guide, <span class="kbd">/</span> searches its topics.</div>
+      <div class="tip">Shortcuts: press <span class="kbd">1</span>-<span class="kbd">9</span> to jump to guides 1-9, <span class="kbd">0</span> for 10, <span class="kbd">-</span> 11, <span class="kbd">=</span> 12, <span class="kbd">[</span> 13, <span class="kbd">]</span> 14, <span class="kbd">;</span> 15, <span class="kbd">'</span> 16, <span class="kbd">,</span> 17, <span class="kbd">.</span> 18, and <span class="kbd">Esc</span> or <span class="kbd">H</span> to return here. Inside any guide, press <span class="kbd">/</span> to search.</div>
     </div>
   </div>
 </main>
@@ -147,19 +147,29 @@ h3{margin:34px 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:1.4
       points: ['REST, HTTP methods, status codes, routing, binding', 'JWT, OAuth 2.0, OIDC, policies, CORS, rate limiting', 'ProblemDetails, DTOs, versioning, paging, JSON Patch', 'EF Core, caching, Swagger, filters, Minimal APIs, resilience'] },
     { id: 'patterns', file: 'Design-Patterns-Guide.html', title: 'Design Patterns', color: '#c2410c',
       blurb: 'Everything on patterns: principles, all 23 GoF patterns with C# code, enterprise, architecture and cloud patterns, anti-patterns, quiz and Q&A.',
-      points: ['Creational, structural and behavioural (23 GoF)', 'Repository, UoW, CQRS, Specification, Result, Outbox', 'Clean/Hexagonal, MVC/MVVM, Saga, Circuit Breaker, Strangler', 'Anti-patterns, look-alike comparisons, quiz and interview Q&A'] }
+      points: ['Creational, structural and behavioural (23 GoF)', 'Repository, UoW, CQRS, Specification, Result, Outbox', 'Clean/Hexagonal, MVC/MVVM, Saga, Circuit Breaker, Strangler', 'Anti-patterns, look-alike comparisons, quiz and interview Q&A'] },
+    { id: 'agentic-ai', file: 'Agentic-AI-MCP-Coding-Assistants-Guide.html', title: 'Agentic AI & MCP', color: '#8b5cf6',
+      blurb: 'AI coding tools (Copilot, Claude, Roo Code, Cursor), prompt engineering, rules files, and Model Context Protocol (MCP) connecting GitHub, Jira, Confluence & Figma.',
+      points: ['Copilot, Claude Code, Roo Code, Cursor AI comparison', 'Prompt engineering & rules (.cursorrules, .clinerules)', 'MCP Architecture: Tools, Resources, Prompts & Stdio/SSE', 'GitHub, Jira, Confluence & Figma MCP live examples'] },
+    { id: 'genai-dotnet', file: 'GenAI-LLM-DotNet-FullStack-Guide.html', title: 'GenAI & .NET Full-Stack', color: '#0284c7',
+      blurb: 'Enterprise GenAI in C#/.NET 8 & 9: Semantic Kernel, Azure OpenAI, RAG with pgvector/Qdrant, Function Calling, Ollama and SSE streaming to React/Angular.',
+      points: ['Semantic Kernel, Microsoft.Extensions.AI, OpenAI SDK', 'Enterprise RAG with pgvector, Qdrant & Azure AI Search', 'Function Calling & local LLMs with Ollama', 'Real-time token streaming to React & Angular'] },
+    { id: 'docker-k8s', file: 'Docker-Kubernetes-Observability-Guide.html', title: 'Docker, K8s & Observability', color: '#059669',
+      blurb: 'Cloud-native platform engineering: multi-stage Dockerfiles, Kubernetes manifests, Helm, CI/CD pipelines, and OpenTelemetry + Prometheus + Grafana.',
+      points: ['Multi-stage non-root Docker for .NET 9 & React', 'K8s Deployments, Services, Ingress, Probes & Limits', 'Helm charts & GitOps deployments', 'OpenTelemetry, Prometheus & Grafana distributed tracing'] }
   ];
-  var KEYS = '1234567890-=[];';                             // keyboard shortcut for guide 1..15
+  var KEYS = '1234567890-=[];\',.';                           // keyboard shortcut for guide 1..18
   var $ = function (s) { return document.querySelector(s); };
   var tabs = $('#tabs'), main = $('main'), home = $('#home'), frames = {}, current = null;
 
   var homeBtn = document.createElement('button'); homeBtn.textContent = 'Home'; homeBtn.type = 'button'; homeBtn.onclick = function () { show(null); };
   tabs.appendChild(homeBtn);
   var GROUPS = [
+    { name: 'Trending AI & Platform', ids: ['agentic-ai', 'genai-dotnet', 'docker-k8s'] },
     { name: 'Core .NET', ids: ['csharp', 'aspnet', 'webapi', 'sql'] },
     { name: 'Topics & Patterns', ids: ['cs-topics', 'dotnet-topics', 'webapi-topics', 'patterns'] },
     { name: 'Front End', ids: ['angularjs', 'react'] },
-    { name: 'Platform', ids: ['network', 'cloud'] },
+    { name: 'Platform & Cloud', ids: ['network', 'cloud'] },
     { name: 'Delivery & People', ids: ['general', 'leadership', 'caseflow'] }
   ];
   var btns = {}, groupOf = {}, grpEls = [];
@@ -187,7 +197,7 @@ h3{margin:34px 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:1.4
   function closeMenus() { grpEls.forEach(function (el) { el.classList.remove('open'); }); }
   document.addEventListener('click', closeMenus);
   window.addEventListener('blur', closeMenus);                // a click inside a guide iframe blurs the hub window
-  $('#path').innerHTML = ['C# Concepts', 'C# Fundamentals Topics', 'Design Patterns', '.NET Core Topics', 'ASP.NET Core Concepts', 'ASP.NET Core Web API', 'Web API Topics', 'SQL Server & DB design', 'AngularJS 1.x / React', 'Networking & HTTP', 'Cloud basics', 'Delivery fundamentals', 'Leadership & communication', 'CaseFlow end-to-end case study'].map(function (t) { return '<div>' + t + '</div>'; }).join('<span>&rarr;</span>');
+  $('#path').innerHTML = ['C# Concepts', 'C# Fundamentals Topics', 'Design Patterns', '.NET Core Topics', 'ASP.NET Core Concepts', 'ASP.NET Core Web API', 'Web API Topics', 'SQL Server & DB design', 'AngularJS 1.x / React', 'Networking & HTTP', 'Cloud basics', 'Docker, K8s & Observability', 'GenAI & .NET Full-Stack', 'Agentic AI & MCP', 'Delivery fundamentals', 'Leadership & communication', 'CaseFlow end-to-end case study'].map(function (t) { return '<div>' + t + '</div>'; }).join('<span>&rarr;</span>');
 
   function show(id) {
     current = id;

@@ -1,0 +1,101 @@
+.NET Core / Modern .NET
+.NET vs .NET Framework vs .NET Core
+.NET Architecture
+CLR
+CTS
+CLS
+JIT Compilation
+Managed vs Unmanaged Code
+Garbage Collection
+Generations in Garbage Collection
+IDisposable / Dispose Pattern
+Dependency Injection
+Built-in DI Container
+Service Lifetimes
+Transient
+Scoped
+Singleton
+IServiceCollection
+IServiceProvider
+Configuration
+appsettings.json
+Environment-specific Configuration
+Environment Variables
+Options Pattern
+IOptions
+IOptionsSnapshot
+IOptionsMonitor
+Logging
+ILogger
+Logging Providers
+Middleware
+Middleware Pipeline
+Custom Middleware
+Request Delegate
+Use / Run / Map
+Dependency Injection in Middleware
+Generic Host
+WebApplication Builder
+Program.cs
+Hosting Model
+Kestrel
+Environments
+Development / Staging / Production
+Background Services
+IHostedService
+BackgroundService
+Worker Services
+HttpClient
+HttpClientFactory
+Typed HttpClient
+Named HttpClient
+HttpClient Handler
+Async/Await
+Task / Task
+CancellationToken
+Task.WhenAll
+Parallel Execution
+Exception Handling
+Global Exception Handling
+Configuration Providers
+Secrets Management
+User Secrets
+NuGet Packages
+Project File (.csproj)
+Target Framework
+Assembly Loading
+Reflection
+Attributes
+Serialization / Deserialization
+System.Text.Json
+JSON Configuration
+Caching
+In-Memory Cache
+Distributed Cache
+Redis Cache
+Session Management
+Entity Framework Core
+DbContext
+DbSet
+Code First
+Database First
+Migrations
+Change Tracking
+Tracking vs No-Tracking
+AsNoTracking
+Eager Loading
+Lazy Loading
+Explicit Loading
+Include / ThenInclude
+Transactions
+LINQ with EF Core
+IQueryable vs IEnumerable
+Repository Pattern
+Unit of Work Pattern
+Connection Pooling
+Performance Optimization
+Health Checks
+Docker / Containerization
+Unit Testing
+Integration Testing
+Mocking

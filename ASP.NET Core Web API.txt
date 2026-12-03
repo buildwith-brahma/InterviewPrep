@@ -1,0 +1,243 @@
+ASP.NET Core Web API
+Web API Fundamentals
+REST
+RESTful API Principles
+HTTP Request / Response
+HTTP Methods
+GET
+POST
+PUT
+PATCH
+DELETE
+HEAD
+OPTIONS
+HTTP Status Codes
+HTTP Headers
+Request Headers vs Response Headers
+Content-Type
+Accept Header
+URI / URL
+Route vs Query Parameters
+Request Body
+JSON Request / Response
+Idempotency
+Safe vs Idempotent HTTP Methods
+Controllers & Routing
+Controller
+ControllerBase
+APIController Attribute
+Action Methods
+Attribute Routing
+Conventional Routing
+Route Attribute
+HttpGet
+HttpPost
+HttpPut
+HttpPatch
+HttpDelete
+Route Parameters
+Query String Parameters
+FromBody
+FromRoute
+FromQuery
+FromHeader
+Model Binding
+Model Validation
+Data Annotations
+Custom Validation
+IActionResult
+ActionResult
+ObjectResult
+StatusCodeResult
+Middleware & Request Pipeline
+ASP.NET Core Request Pipeline
+Middleware
+Built-in Middleware
+Custom Middleware
+Use
+Run
+Map
+Middleware Execution Order
+Exception Handling Middleware
+Authentication Middleware
+Authorization Middleware
+CORS Middleware
+Static File Middleware
+Endpoint Routing
+Dependency Injection
+Dependency Injection
+Constructor Injection
+Method Injection
+IServiceCollection
+IServiceProvider
+AddTransient
+AddScoped
+AddSingleton
+Service Lifetimes
+Scoped Service in Singleton
+Dependency Injection Best Practices
+Authentication & Authorization
+Authentication vs Authorization
+JWT Authentication
+JWT Structure
+Header / Payload / Signature
+Access Token
+Refresh Token
+Bearer Token
+Claims
+Roles
+Policy-Based Authorization
+Role-Based Authorization
+Claims-Based Authorization
+Authorize Attribute
+AllowAnonymous Attribute
+OAuth 2.0
+OpenID Connect
+Identity
+Token Validation
+Token Expiration
+API Security
+HTTPS
+CORS
+Same-Origin Policy
+CSRF
+XSS
+SQL Injection
+Input Validation
+API Keys
+Secrets Management
+Rate Limiting
+Authentication vs API Key
+Secure HTTP Headers
+Exception Handling
+Exception Handling in Web API
+try-catch
+Global Exception Handling
+Exception Handling Middleware
+Custom Exceptions
+ProblemDetails
+HTTP Error Responses
+Validation Errors
+Logging Exceptions
+API Design
+DTO
+Entity vs DTO
+Request Models
+Response Models
+Mapping
+AutoMapper
+Repository Pattern
+Service Layer
+Separation of Concerns
+SOLID Principles in Web API
+API Versioning
+Pagination
+Filtering
+Sorting
+Searching
+Partial Updates
+PATCH
+JSON Patch
+HATEOAS
+Content Negotiation
+Entity Framework Core with Web API
+EF Core
+DbContext
+DbSet
+Dependency Injection with DbContext
+LINQ Queries
+IQueryable
+IEnumerable
+Async Database Operations
+ToListAsync
+FirstOrDefaultAsync
+SingleOrDefaultAsync
+FindAsync
+SaveChangesAsync
+Add / AddAsync
+Update
+Remove
+Change Tracking
+AsNoTracking
+Relationships
+One-to-One
+One-to-Many
+Many-to-Many
+Include / ThenInclude
+Transactions
+Migrations
+Optimistic Concurrency
+N+1 Query Problem
+EF Core Performance
+API Performance
+Async APIs
+Response Caching
+Output Caching
+In-Memory Caching
+Distributed Caching
+Redis
+Response Compression
+Pagination
+Database Query Optimization
+AsNoTracking
+Connection Pooling
+Rate Limiting
+API Documentation
+Swagger
+OpenAPI
+Swagger UI
+API Documentation
+XML Comments
+Testing
+Unit Testing Web APIs
+Integration Testing
+xUnit
+NUnit
+MSTest
+Mocking
+Moq
+Controller Testing
+Service Layer Testing
+WebApplicationFactory
+TestServer
+Logging & Monitoring
+ILogger
+Structured Logging
+Log Levels
+Serilog
+Application Insights
+Health Checks
+Request Logging
+Correlation ID
+Distributed Tracing
+Advanced Web API Topics
+Filters
+Action Filters
+Exception Filters
+Authorization Filters
+Resource Filters
+Result Filters
+Custom Filters
+Middleware vs Filters
+Minimal APIs
+Controllers vs Minimal APIs
+Endpoint Filters
+Custom Model Binding
+Custom Validation
+HttpClientFactory
+External API Calls
+Retry Policies
+Circuit Breaker
+Resilience
+Background Services
+CancellationToken
+Streaming Responses
+File Upload / Download
+Large File Handling
+Server-Sent Events
+SignalR
+WebSockets
+API Gateway
+Microservices
+Docker
+Kubernetes Basics

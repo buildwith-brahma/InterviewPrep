@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docker, Kubernetes & Cloud-Native Observability Guide</title>
+<link rel="stylesheet" href="assets/guide.css">
+<style>
+:root{--accent:#059669;--accent-soft:#d1fae5}
+body.dark{--accent:#34d399;--accent-soft:#064e3b}
+.hero{background:linear-gradient(135deg,#064e3b,#047857 55%,#059669)}
+</style>
+</head>
+<body>
+
+<aside id="sidebar">
+  <div class="brand"><h1>K8s & Observability</h1><small>Docker &rarr; K8s Core &rarr; Helm &rarr; CI/CD &rarr; OpenTelemetry &rarr; Quiz</small></div>
+  <div class="search"><input id="search" type="search" placeholder="Search DevOps & K8s concepts ( press / )" autocomplete="off"><div id="search-results"></div></div>
+  <nav id="nav"></nav>
+</aside>
+
+<div id="main">
+  <div id="topbar">
+    <button id="menu-btn" type="button">Menu</button>
+    <div class="prog"><i id="progress"></i></div>
+    <button id="expand-all" type="button">Expand all</button>
+    <button id="collapse-all" type="button">Collapse all</button>
+    <button id="theme-btn" type="button">Dark / Light</button>
+  </div>
+
+  <main id="content">
+
+  <div class="hero" id="top">
+    <h1>Docker, Kubernetes &amp; Cloud-Native Observability</h1>
+    <p>The definitive DevOps and Platform Engineering guide for full-stack and backend engineers. Master <b>production-grade Docker multi-stage builds</b>, <b>Kubernetes (K8s) manifests &amp; controllers</b>, <b>Helm package management</b>, <b>CI/CD pipelines &amp; GitOps</b>, and deep-dive into <b>OpenTelemetry (OTel), Prometheus &amp; Grafana</b> for distributed tracing and observability.</p>
+    <div class="chips"><span>Multi-Stage Docker &middot; Non-root</span><span>Pods &middot; Deployments &middot; Services &middot; Ingress</span><span>ConfigMaps &middot; Secrets &middot; HPA &middot; Probes</span><span>Helm Charts &middot; ArgoCD GitOps</span><span>OpenTelemetry &middot; Prometheus &middot; Grafana</span><span>Interview Q&amp;A</span></div>
+  </div>
+
+  <section class="topic" id="how-to-use" data-nav="How to use this guide" data-group="Start here">
+    <h2>How to use this guide</h2>
+    <div class="grid3">
+      <div class="card"><h4>1. Production Containers</h4><p>Build lean, secure, non-root multi-stage Docker images for ASP.NET Core APIs and React frontends.</p></div>
+      <div class="card"><h4>2. Kubernetes Architecture</h4><p>Deploy workloads with Deployments, Services, Ingress, Probes, Resource Limits, and Helm templating.</p></div>
+      <div class="card"><h4>3. Full Observability</h4><p>Instrument .NET apps with OpenTelemetry to export distributed traces, custom metrics, and logs to Prometheus and Grafana.</p></div>
+    </div>
+  </section>
+
+  <div class="part-title">Part 1 &mdash; Production Containerization with Docker</div>
+
+  <section class="topic" id="docker-multistage" data-nav="Production Multi-Stage Dockerfile (.NET & React)" data-group="1 · Docker" data-level="b">
+    <h2>Multi-Stage Dockerfiles for Production <span class="badge b">Basic</span></h2>
+    <p>Multi-stage builds separate the SDK/build environment (heavy, contains compilers and build tools) from the runtime environment (minimal, hardened, stripped of build artifacts).</p>
+
+    <div class="tabs">
+      <div class="tab-nav">
+        <button class="tbtn on" type="button" data-tab="tab-docker-dotnet">ASP.NET Core (.NET 8/9)</button>
+        <button class="tbtn" type="button" data-tab="tab-docker-react">React 19 / Vite SPA</button>
+      </div>
+
+      <div class="tab-pane on" id="tab-docker-dotnet">
+        <div class="snippet"><div class="stitle">Dockerfile (ASP.NET Core Production Build)</div><pre><code class="bash"># Stage 1: Build &amp; Publish using .NET SDK
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+WORKDIR /src
+
+# Copy csproj and restore layers separately for optimal Docker cache
+COPY ["MyWebApi/MyWebApi.csproj", "MyWebApi/"]
+RUN dotnet restore "MyWebApi/MyWebApi.csproj"
+
+# Copy source and publish
+COPY . .
+WORKDIR "/src/MyWebApi"
+RUN dotnet publish "MyWebApi.csproj" -c Release -o /app/publish /p:UseAppHost=false
+
+# Stage 2: Runtime Image (Hardened, Chiseled / Non-Root)
+FROM mcr.microsoft.com/dotnet/aspnet:9.0-chiseled AS final
+WORKDIR /app
+EXPOSE 8080
+ENV ASPNETCORE_HTTP_PORTS=8080
+
+COPY --from=build /app/publish .
+USER $APP_UID
+ENTRYPOINT ["dotnet", "MyWebApi.dll"]</code></pre></div>
+      </div>
+
+      <div class="tab-pane" id="tab-docker-react">
+        <div class="snippet"><div class="stitle">Dockerfile (React Vite Production Build)</div><pre><code class="bash"># Stage 1: Build React SPA
+FROM node:20-alpine AS build
+WORKDIR /app
+COPY package.json pnpm-lock.yaml ./
+RUN corepack enable &amp;&amp; pnpm install --frozen-lockfile
+COPY . .
+RUN pnpm build
+
+# Stage 2: Serve via Hardened NGINX Alpine
+FROM nginx:1.27-alpine-slim
+COPY --from=build /app/dist /usr/share/nginx/html
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]</code></pre></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="part-title">Part 2 &mdash; Kubernetes Core Architecture &amp; Manifests</div>
+
+  <section class="topic" id="k8s-architecture" data-nav="Kubernetes Architecture & Components" data-group="2 · Kubernetes" data-level="i">
+    <h2>Kubernetes (K8s) Cluster Architecture <span class="badge i">Intermediate</span></h2>
+    <p>Kubernetes is a declarative container orchestration platform. It continuously reconciles desired state (defined in YAML manifests) against actual cluster state.</p>
+
+    <div class="diagram"><div class="dtitle">Kubernetes Cluster Architecture</div>
+      <div class="flow">
+        <div class="node warn">Control Plane (Master)<small>kube-apiserver &middot; etcd &middot; kube-scheduler &middot; controller-manager</small></div><span class="arrow">&harr;</span>
+        <div class="node ok">Worker Nodes<small>kubelet &middot; kube-proxy &middot; Container Runtime (containerd)</small></div><span class="arrow">&rarr;</span>
+        <div class="node alt">Pods &amp; Services<small>Containers, Networking &amp; Storage</small></div>
+      </div>
+    </div>
+
+    <div class="tblwrap"><table>
+      <tr><th>Component</th><th>Plane</th><th>Role</th></tr>
+      <tr><td><b>kube-apiserver</b></td><td>Control Plane</td><td>Central REST gateway; all CLI (kubectl) and controllers communicate through it.</td></tr>
+      <tr><td><b>etcd</b></td><td>Control Plane</td><td>High-availability distributed key-value store holding cluster state and secrets.</td></tr>
+      <tr><td><b>kube-scheduler</b></td><td>Control Plane</td><td>Assigns unscheduled Pods to suitable worker nodes based on resource requests and affinity.</td></tr>
+      <tr><td><b>kubelet</b></td><td>Worker Node</td><td>Agent that talks to container runtime to start/stop containers and monitor health.</td></tr>
+      <tr><td><b>kube-proxy</b></td><td>Worker Node</td><td>Maintains network routing rules (iptables/IPVS) for Kubernetes Service load balancing.</td></tr>
+    </table></div>
+  </section>
+
+  <section class="topic" id="k8s-manifests" data-nav="Deployment, Service & Ingress YAML" data-group="2 · Kubernetes" data-level="i">
+    <h2>Complete Production Kubernetes Manifest <span class="badge i">Intermediate</span></h2>
+    <p>A complete production-ready Kubernetes setup connecting a <b>Deployment</b> (with health probes and resource limits), a <b>ClusterIP Service</b>, and an <b>Ingress</b> controller.</p>
+
+    <div class="snippet"><div class="stitle">k8s/production-deployment.yaml</div><pre><code class="yaml">apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-api
+  labels:
+    app: order-api
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: order-api
+  template:
+    metadata:
+      labels:
+        app: order-api
+    spec:
+      containers:
+      - name: order-api
+        image: myacr.azurecr.io/order-api:v1.2.0
+        ports:
+        - containerPort: 8080
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "200m"
+          limits:
+            memory: "512Mi"
+            cpu: "1000m"
+        # Health Checks
+        startupProbe:
+          httpGet:
+            path: /health/startup
+            port: 8080
+          failureThreshold: 30
+          periodSeconds: 2
+        livenessProbe:
+          httpGet:
+            path: /health/live
+            port: 8080
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health/ready
+            port: 8080
+          periodSeconds: 5
+        env:
+        - name: ConnectionStrings__Database
+          valueFrom:
+            secretKeyRef:
+              name: order-secrets
+              key: db-connection-string
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: order-api-service
+spec:
+  type: ClusterIP
+  selector:
+    app: order-api
+  ports:
+  - port: 80
+    targetPort: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: order-api-ingress
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+spec:
+  tls:
+  - hosts:
+    - api.mycompany.com
+    secretName: order-api-tls
+  rules:
+  - host: api.mycompany.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: order-api-service
+            port:
+              number: 80</code></pre></div>
+  </section>
+
+  <div class="part-title">Part 3 &mdash; Cloud-Native Observability (OpenTelemetry, Prometheus &amp; Grafana)</div>
+
+  <section class="topic" id="opentelemetry" data-nav="OpenTelemetry (OTel) in .NET 8/9" data-group="3 · Observability" data-level="a">
+    <h2>Distributed Tracing with OpenTelemetry in C# <span class="badge a">Advanced</span></h2>
+    <p><b>OpenTelemetry (OTel)</b> is the CNCF industry standard for capturing <b>Traces, Metrics, and Logs</b> vendor-neutrally.</p>
+
+    <div class="snippet"><div class="stitle">Program.cs (Configuring OpenTelemetry in ASP.NET Core)</div><pre><code class="cs">using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
+
+var builder = WebApplication.CreateBuilder(args);
+
+const string serviceName = "OrderProcessingService";
+
+builder.Services.AddOpenTelemetry()
+    .ConfigureResource(resource => resource.AddService(serviceName))
+    .WithTracing(tracing => tracing
+        .AddAspNetCoreInstrumentation()
+        .AddHttpClientInstrumentation()
+        .AddEntityFrameworkCoreInstrumentation()
+        .AddOtlpExporter(opt => opt.Endpoint = new Uri("http://otel-collector:4317")))
+    .WithMetrics(metrics => metrics
+        .AddAspNetCoreInstrumentation()
+        .AddHttpClientInstrumentation()
+        .AddRuntimeInstrumentation()
+        .AddPrometheusExporter());
+
+var app = builder.Build();
+
+// Expose /metrics endpoint for Prometheus scraping
+app.UseOpenTelemetryPrometheusScrapingEndpoint();
+
+app.Run();</code></pre></div>
+  </section>
+
+  <div class="part-title">Part 4 &mdash; Interactive Quiz &amp; DevOps Interview Questions</div>
+
+  <section class="topic" id="quiz" data-nav="Docker & K8s Interactive Quiz" data-group="4 · Quiz & Q&A" data-level="i">
+    <h2>Test Your Knowledge <span class="badge i">Quiz</span></h2>
+    <div class="quiz" id="k8s-quiz"></div>
+  </section>
+
+  <section class="topic" id="interview-qa" data-nav="Senior DevOps / Platform Interview Q&A" data-group="4 · Quiz & Q&A" data-level="a">
+    <h2>Senior Platform &amp; DevOps Interview Questions <span class="badge a">Advanced</span></h2>
+
+    <details class="qa"><summary><b>Q1: What is the difference between Liveness, Readiness, and Startup Probes in Kubernetes?</b></summary>
+      <div class="ans">
+        <ul>
+          <li><b>Startup Probe:</b> Determines if the application container has completed its initial warmup/migration. While it is running, liveness and readiness probes are disabled. If it fails, K8s kills the container and restarts it according to policy.</li>
+          <li><b>Liveness Probe:</b> Checks if the app is alive or in a deadlock/unrecoverable state. If it fails, Kubernetes terminates and restarts the Pod.</li>
+          <li><b>Readiness Probe:</b> Checks if the app is ready to receive live user traffic. If it fails, Kubernetes stops sending traffic to the Pod (removes it from Service endpoints) without killing or restarting the container.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="qa"><summary><b>Q2: What happens when a container exceeds its Memory Limit vs CPU Limit?</b></summary>
+      <div class="ans">
+        <ul>
+          <li><b>Memory Limit exceeded:</b> The Linux Kernel OOM (Out Of Memory) killer immediately terminates the container process with exit code <code>137</code> (OOMKilled). The Pod status displays <code>CrashLoopBackOff</code> / <code>OOMKilled</code>.</li>
+          <li><b>CPU Limit exceeded:</b> The container is <b>NOT killed</b>. Instead, the Linux CFS (Completely Fair Scheduler) throttles the CPU time slices assigned to the container, causing latency spikes and degraded response times.</li>
+        </ul>
+      </div>
+    </details>
+  </section>
+
+  </main>
+</div>
+
+<script src="assets/guide.js"></script>
+<script src="assets/concepts.js"></script>
+<script>
+(function() {
+  var quizData = [
+    {
+      q: "What occurs when a Kubernetes container exceeds its configured Memory Limit?",
+      options: [
+        "The CPU is throttled",
+        "The Linux OOM-killer immediately terminates the process (OOMKilled / Exit 137)",
+        "Kubernetes automatically increases the node RAM",
+        "The Service drops incoming traffic without restarting the container"
+      ],
+      ans: 1,
+      why: "Memory cannot be throttled like CPU; exceeding memory limit triggers an immediate kernel OOM kill (exit code 137)."
+    },
+    {
+      q: "Which probe should be used to temporarily remove an overloaded Pod from receiving Service traffic without killing it?",
+      options: ["Liveness Probe", "Readiness Probe", "Startup Probe", "Security Probe"],
+      ans: 1,
+      why: "When a Readiness Probe fails, Kubernetes temporarily removes the Pod from the Service's endpoint list until it recovers."
+    },
+    {
+      q: "Which CNCF standard project provides vendor-neutral distributed tracing, metrics, and logs?",
+      options: ["OpenTelemetry (OTel)", "Kafka", "Docker Hub", "RabbitMQ"],
+      ans: 0,
+      why: "OpenTelemetry is the CNCF standard for instrumentation, collection, and export of traces, metrics, and logs."
+    }
+  ];
+
+  var container = document.getElementById('k8s-quiz');
+  if (container) {
+    var html = '';
+    quizData.forEach(function(item, idx) {
+      html += '<div class="qitem" data-idx="' + idx + '">';
+      html += '<div class="qtitle"><b>Question ' + (idx + 1) + ':</b> ' + item.q + '</div>';
+      html += '<div class="qoptions">';
+      item.options.forEach(function(opt, optIdx) {
+        html += '<label class="qopt"><input type="radio" name="qk' + idx + '" value="' + optIdx + '"> <span>' + opt + '</span></label>';
+      });
+      html += '</div>';
+      html += '<div class="qfeedback" style="display:none;margin-top:8px;padding:8px 12px;border-radius:6px;font-size:13.5px;"></div>';
+      html += '</div>';
+    });
+    html += '<button id="submit-k8s-quiz" type="button" class="btn" style="margin-top:14px;background:var(--accent);color:#fff;padding:8px 18px;border:0;border-radius:6px;cursor:pointer;font-weight:600;">Check Answers</button>';
+    container.innerHTML = html;
+
+    document.getElementById('submit-k8s-quiz').addEventListener('click', function() {
+      quizData.forEach(function(item, idx) {
+        var sel = container.querySelector('input[name="qk' + idx + '"]:checked');
+        var fb = container.querySelectorAll('.qfeedback')[idx];
+        fb.style.display = 'block';
+        if (sel && parseInt(sel.value, 10) === item.ans) {
+          fb.style.background = 'rgba(16,185,129,0.15)';
+          fb.style.border = '1px solid #10b981';
+          fb.innerHTML = '<b>Correct!</b> ' + item.why;
+        } else {
+          fb.style.background = 'rgba(239,68,68,0.15)';
+          fb.style.border = '1px solid #ef4444';
+          fb.innerHTML = '<b>Incorrect.</b> Correct answer: <i>' + item.options[item.ans] + '</i>. ' + item.why;
+        }
+      });
+    });
+  }
+})();
+</script>
+</body>
+</html>

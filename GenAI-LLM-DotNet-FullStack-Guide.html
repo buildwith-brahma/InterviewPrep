@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GenAI & LLM Integration for .NET & Full-Stack Developers</title>
+<link rel="stylesheet" href="assets/guide.css">
+<style>
+:root{--accent:#0284c7;--accent-soft:#e0f2fe}
+body.dark{--accent:#38bdf8;--accent-soft:#082f49}
+.hero{background:linear-gradient(135deg,#082f49,#0369a1 55%,#0284c7)}
+</style>
+</head>
+<body>
+
+<aside id="sidebar">
+  <div class="brand"><h1>GenAI for .NET</h1><small>Core LLM &rarr; Semantic Kernel &rarr; RAG & Vector DBs &rarr; Function Calling &rarr; Local LLMs &rarr; Quiz</small></div>
+  <div class="search"><input id="search" type="search" placeholder="Search GenAI & .NET concepts ( press / )" autocomplete="off"><div id="search-results"></div></div>
+  <nav id="nav"></nav>
+</aside>
+
+<div id="main">
+  <div id="topbar">
+    <button id="menu-btn" type="button">Menu</button>
+    <div class="prog"><i id="progress"></i></div>
+    <button id="expand-all" type="button">Expand all</button>
+    <button id="collapse-all" type="button">Collapse all</button>
+    <button id="theme-btn" type="button">Dark / Light</button>
+  </div>
+
+  <main id="content">
+
+  <div class="hero" id="top">
+    <h1>GenAI &amp; LLM Integration for .NET &amp; Full-Stack Developers</h1>
+    <p>The enterprise engineering guide to integrating Large Language Models into C#, .NET 8/9, and modern Full-Stack architectures. Master <b>Azure OpenAI &amp; OpenAI SDK</b>, <b>Semantic Kernel (SK)</b>, production-grade <b>Retrieval-Augmented Generation (RAG)</b> with <b>pgvector, Qdrant, Azure AI Search</b>, <b>Function Calling</b>, local inference with <b>Ollama</b> and <b>Microsoft.Extensions.AI</b>, and streaming responses to React/Angular frontends.</p>
+    <div class="chips"><span>Semantic Kernel &middot; Microsoft.Extensions.AI</span><span>Azure OpenAI &middot; OpenAI .NET</span><span>RAG Pipeline &middot; Vector DBs (pgvector/Qdrant)</span><span>Function / Tool Calling</span><span>Local LLMs (Ollama / ONNX)</span><span>Streaming SSE &middot; SignalR</span><span>Interview Q&amp;A</span></div>
+  </div>
+
+  <section class="topic" id="how-to-use" data-nav="How to use this guide" data-group="Start here">
+    <h2>How to use this guide</h2>
+    <div class="grid3">
+      <div class="card"><h4>1. LLM Fundamentals in .NET</h4><p>Master tokens, embeddings, system vs user roles, structured JSON outputs, and the new official `OpenAI` and `Microsoft.Extensions.AI` abstractions.</p></div>
+      <div class="card"><h4>2. Semantic Kernel &amp; Plugins</h4><p>Build enterprise AI orchestration pipelines in C# using Microsoft Semantic Kernel, native function plugins, and automatic tool calling.</p></div>
+      <div class="card"><h4>3. Production RAG &amp; Streaming</h4><p>Implement real-world vector search, chunking strategies, vector databases (pgvector/Qdrant), and stream tokens in real-time to React/Angular.</p></div>
+    </div>
+  </section>
+
+  <div class="part-title">Part 1 &mdash; LLM Fundamentals &amp; Modern .NET AI SDKs</div>
+
+  <section class="topic" id="llm-core-dotnet" data-nav="Modern .NET AI SDKs (OpenAI & Microsoft.Extensions.AI)" data-group="1 · SDKs & Basics" data-level="b">
+    <h2>Modern .NET AI SDKs in .NET 8 &amp; 9 <span class="badge b">Basic</span></h2>
+    <p>Microsoft and OpenAI have unified the .NET AI ecosystem around two key libraries:</p>
+    <ul>
+      <li><b>Official <code>OpenAI</code> / <code>Azure.AI.OpenAI</code> SDK (v2.x):</b> Low-level, high-performance client for chat completions, embeddings, and audio with native streaming support.</li>
+      <li><b><code>Microsoft.Extensions.AI</code>:</b> Standardized interface abstractions (like <code>IChatClient</code>, <code>IEmbeddingGenerator</code>) that let you switch between OpenAI, Azure OpenAI, Ollama, Anthropic, or AWS Bedrock with zero code changes.</li>
+    </ul>
+
+    <div class="snippet"><div class="stitle">Example: Using Microsoft.Extensions.AI IChatClient in ASP.NET Core</div><pre><code class="cs">// Program.cs (.NET 8/9)
+using Microsoft.Extensions.AI;
+using OpenAI;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Register IChatClient (switch between Azure OpenAI or local Ollama effortlessly)
+builder.Services.AddChatClient(services =>
+{
+    var apiKey = builder.Configuration["OpenAI:ApiKey"];
+    return new OpenAIClient(apiKey)
+        .AsChatClient(modelId: "gpt-4o-mini");
+});
+
+builder.Services.AddControllers();
+var app = builder.Build();
+app.MapControllers();
+app.Run();</code></pre></div>
+  </section>
+
+  <section class="topic" id="structured-outputs" data-nav="Structured Outputs & JSON Schema" data-group="1 · SDKs & Basics" data-level="i">
+    <h2>Structured Outputs (Guaranteed JSON Schemas) <span class="badge i">Intermediate</span></h2>
+    <p>Enterprise applications require 100% deterministic JSON schemas from LLMs rather than raw free-text prose. Modern models support <b>Strict JSON Schema validation</b> enforced at the tokenizer level.</p>
+
+    <div class="snippet"><div class="stitle">Example: Strongly-Typed JSON Output via ChatCompletionOptions</div><pre><code class="cs">public record InvoiceSummary(
+    string VendorName,
+    decimal TotalAmount,
+    string Currency,
+    List&lt;InvoiceLineItem&gt; LineItems
+);
+
+public record InvoiceLineItem(string Description, int Quantity, decimal UnitPrice);
+
+[HttpPost("analyze-invoice")]
+public async Task&lt;ActionResult&lt;InvoiceSummary&gt;&gt; AnalyzeInvoice(
+    [FromBody] string rawOcrText, 
+    [FromServices] IChatClient chatClient)
+{
+    var options = new ChatOptions
+    {
+        ResponseFormat = ChatResponseFormat.ForJsonSchema&lt;InvoiceSummary&gt;()
+    };
+
+    var messages = new List&lt;ChatMessage&gt;
+    {
+        new(ChatRole.System, "Extract structured invoice data from the provided text."),
+        new(ChatRole.User, rawOcrText)
+    };
+
+    var response = await chatClient.CompleteAsync(messages, options);
+    var summary = JsonSerializer.Deserialize&lt;InvoiceSummary&gt;(response.Message.Text);
+    
+    return Ok(summary);
+}</code></pre></div>
+  </section>
+
+  <div class="part-title">Part 2 &mdash; Semantic Kernel (SK) Orchestration</div>
+
+  <section class="topic" id="semantic-kernel-core" data-nav="Semantic Kernel Architecture & Plugins" data-group="2 · Semantic Kernel" data-level="i">
+    <h2>Semantic Kernel: Plugins, Native Functions &amp; Kernel <span class="badge i">Intermediate</span></h2>
+    <p><b>Semantic Kernel (SK)</b> is Microsoft's open-source framework for building AI applications in C#. It sits between your enterprise business code and LLMs, coordinating plugins, memory, and automated execution plans.</p>
+
+    <div class="diagram"><div class="dtitle">Semantic Kernel Request Lifecycle</div>
+      <div class="flow">
+        <div class="node ok">User Request<small>C# Web API Endpoint</small></div><span class="arrow">&rarr;</span>
+        <div class="node alt">Kernel + Plugins<small>[KernelFunction] Native Tools &amp; Prompts</small></div><span class="arrow">&harr;</span>
+        <div class="node warn">LLM (Azure OpenAI / Ollama)<small>Function Calling / Reasoning</small></div><span class="arrow">&rarr;</span>
+        <div class="node ok">Validated Result</div>
+      </div>
+    </div>
+
+    <h3>Building a C# Semantic Kernel Plugin</h3>
+    <div class="snippet"><div class="stitle">Plugins/OrderPlugin.cs</div><pre><code class="cs">using System.ComponentModel;
+using Microsoft.SemanticKernel;
+
+public class OrderPlugin
+{
+    private readonly IOrderRepository _orderRepo;
+
+    public OrderPlugin(IOrderRepository orderRepo) => _orderRepo = orderRepo;
+
+    [KernelFunction("get_order_status")]
+    [Description("Gets the current fulfillment status, shipping tracking number, and ETA for a specific customer order ID.")]
+    public async Task&lt;string&gt; GetOrderStatusAsync(
+        [Description("The unique integer ID of the order.")] int orderId)
+    {
+        var order = await _orderRepo.GetByIdAsync(orderId);
+        if (order is null) return $"Order #{orderId} was not found.";
+        return $"Order #{orderId} is currently '{order.Status}'. Tracking: {order.TrackingNumber}, ETA: {order.EstimatedDelivery:yyyy-MM-dd}";
+    }
+}</code></pre></div>
+
+    <h3>Automatic Function Calling (Auto Tool Invocation)</h3>
+    <div class="snippet"><div class="stitle">Invoking Kernel with Automatic Tool Execution</div><pre><code class="cs">// Configure Kernel in Program.cs
+var kernelBuilder = Kernel.CreateBuilder();
+kernelBuilder.AddAzureOpenAIChatCompletion(
+    deploymentName: "gpt-4o",
+    endpoint: "https://my-openai.openai.azure.com/",
+    apiKey: "my-azure-key");
+
+// Add native plugins with Dependency Injection
+kernelBuilder.Plugins.AddFromType&lt;OrderPlugin&gt;("OrderPlugin", serviceProvider);
+var kernel = kernelBuilder.Build();
+
+// Enable Auto Function Calling
+var promptSettings = new OpenAIPromptExecutionSettings
+{
+    ToolCallBehavior = ToolCallBehavior.AutoInvokeKernelFunctions,
+    Temperature = 0.2
+};
+
+var chatHistory = new ChatHistory("You are a helpful customer support agent.");
+chatHistory.AddUserMessage("Can you check the status of my order #10842?");
+
+var chatService = kernel.GetRequiredService&lt;IChatCompletionService&gt;();
+var result = await chatService.GetChatMessageContentAsync(chatHistory, promptSettings, kernel);
+
+Console.WriteLine(result.Content);
+// Output: "Your order #10842 is currently 'Shipped'. Tracking number is 1Z999999, with estimated delivery tomorrow."</code></pre></div>
+  </section>
+
+  <div class="part-title">Part 3 &mdash; Retrieval-Augmented Generation (RAG) Architecture</div>
+
+  <section class="topic" id="rag-pipeline" data-nav="Production RAG Pipeline & Vector DBs" data-group="3 · RAG & Vectors" data-level="a">
+    <h2>Production RAG Architecture in .NET <span class="badge a">Advanced</span></h2>
+    <p><b>RAG (Retrieval-Augmented Generation)</b> eliminates hallucinations and model knowledge cutoffs by fetching relevant context from proprietary enterprise data (PDFs, knowledge bases, database tables) and injecting it into the LLM prompt before generating an answer.</p>
+
+    <div class="diagram"><div class="dtitle">End-to-End Enterprise RAG Pipeline</div>
+      <div class="flow">
+        <div class="node ok">1. Ingest &amp; Chunk<small>Recursive Character / Markdown Splitter</small></div><span class="arrow">&rarr;</span>
+        <div class="node alt">2. Embeddings<small>text-embedding-3-small (1536 dims)</small></div><span class="arrow">&rarr;</span>
+        <div class="node warn">3. Vector Store<small>pgvector / Qdrant / Azure AI Search</small></div><span class="arrow">&rarr;</span>
+        <div class="node ok">4. Query + Grounding<small>Inject Top-K chunks into LLM Prompt</small></div>
+      </div>
+    </div>
+
+    <h3>Vector Database Comparison for .NET</h3>
+    <div class="tblwrap"><table>
+      <tr><th>Vector Store</th><th>Best For</th><th>Hosting</th><th>Key Strengths in .NET</th></tr>
+      <tr><td><b>PostgreSQL (pgvector)</b></td><td>Existing relational stacks</td><td>Self-hosted / Azure Postgres / RDS</td><td>Single database for ACID relational data + Vector similarity (<code>EF Core + pgvector</code>)</td></tr>
+      <tr><td><b>Qdrant</b></td><td>High-throughput vector search</td><td>Docker / Qdrant Cloud</td><td>Ultra-fast Rust engine, rich payload filtering, official C# gRPC client</td></tr>
+      <tr><td><b>Azure AI Search</b></td><td>Enterprise cloud search</td><td>Azure Managed PaaS</td><td>Hybrid search (BM25 Full Text + Vector) + Semantic Reranker out of the box</td></tr>
+      <tr><td><b>Pinecone / Redis</b></td><td>Ultra-low latency key-value vectors</td><td>Cloud / Redis Enterprise</td><td>In-memory vector indexing with HNSW and Flat search</td></tr>
+    </table></div>
+
+    <h3>Implementing Vector Search with EF Core &amp; pgvector</h3>
+    <div class="snippet"><div class="stitle">EF Core 9 Entity with pgvector Vector Column</div><pre><code class="cs">using Pgvector;
+using Pgvector.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations.Schema;
+
+public class DocumentChunk
+{
+    public int Id { get; set; }
+    public string DocumentTitle { get; set; } = string.Empty;
+    public string Content { get; set; } = string.Empty;
+    
+    // 1536-dimensional embedding vector
+    [Column(TypeName = "vector(1536)")]
+    public Vector Embedding { get; set; } = null!;
+}
+
+// In ApplicationDbContext:
+// modelBuilder.HasPostgresExtension("vector");
+
+// Querying top 3 most relevant chunks using Cosine Distance:
+public async Task&lt;List&lt;DocumentChunk&gt;&gt; SearchSimilarChunksAsync(
+    float[] queryEmbedding, 
+    AppDbContext db)
+{
+    var vector = new Vector(queryEmbedding);
+    return await db.DocumentChunks
+        .OrderBy(c => c.Embedding.CosineDistance(vector))
+        .Take(3)
+        .ToListAsync();
+}</code></pre></div>
+  </section>
+
+  <div class="part-title">Part 4 &mdash; Local LLMs &amp; Edge Inference</div>
+
+  <section class="topic" id="local-llms" data-nav="Local LLMs with Ollama & ONNX Runtime" data-group="4 · Local LLMs" data-level="i">
+    <h2>Running Local LLMs in C# with Ollama &amp; ONNX <span class="badge i">Intermediate</span></h2>
+    <p>For privacy-sensitive, air-gapped, or cost-conscious workloads, developers can run local open-weights models (like <b>Llama 3.3</b>, <b>DeepSeek R1</b>, <b>Phi-4</b>, or <b>Mistral</b>) directly on local hardware.</p>
+
+    <div class="snippet"><div class="stitle">Connecting C# to Local Ollama Instance via Microsoft.Extensions.AI</div><pre><code class="cs">// Connecting to local Ollama (http://localhost:11434)
+using Microsoft.Extensions.AI;
+
+IChatClient localChatClient = new OllamaChatClient(
+    endpoint: new Uri("http://localhost:11434"), 
+    modelId: "llama3.2:latest");
+
+var response = await localChatClient.CompleteAsync("Explain Dependency Injection in 2 sentences.");
+Console.WriteLine(response.Message.Text);</code></pre></div>
+  </section>
+
+  <div class="part-title">Part 5 &mdash; Full-Stack Real-Time Streaming (SSE &amp; SignalR)</div>
+
+  <section class="topic" id="streaming-fullstack" data-nav="Streaming Tokens to React / Angular" data-group="5 · Full-Stack" data-level="a">
+    <h2>Real-Time Token Streaming with Server-Sent Events (SSE) <span class="badge a">Advanced</span></h2>
+    <p>To provide responsive ChatGPT-like typing experiences, ASP.NET Core endpoints stream tokens using <code>IAsyncEnumerable&lt;string&gt;</code> over HTTP Server-Sent Events.</p>
+
+    <div class="tabs">
+      <div class="tab-nav">
+        <button class="tbtn on" type="button" data-tab="tab-aspnet-stream">ASP.NET Core (C#)</button>
+        <button class="tbtn" type="button" data-tab="tab-react-stream">React 19 (TypeScript)</button>
+      </div>
+
+      <div class="tab-pane on" id="tab-aspnet-stream">
+        <div class="snippet"><div class="stitle">Controllers/AiChatController.cs (C#)</div><pre><code class="cs">[HttpPost("stream-chat")]
+public async IAsyncEnumerable&lt;string&gt; StreamChat(
+    [FromBody] string userPrompt, 
+    [FromServices] IChatClient chatClient,
+    [EnumeratorCancellation] CancellationToken ct)
+{
+    Response.Headers.Append("Content-Type", "text/event-stream");
+    
+    await foreach (var update in chatClient.CompleteStreamingAsync(userPrompt, cancellationToken: ct))
+    {
+        if (!string.IsNullOrEmpty(update.Text))
+        {
+            // Yield SSE data line
+            yield return $"data: {update.Text}\n\n";
+        }
+    }
+}</code></pre></div>
+      </div>
+
+      <div class="tab-pane" id="tab-react-stream">
+        <div class="snippet"><div class="stitle">React Hook: useAiStream.ts</div><pre><code class="ts">import { useState } from 'react';
+
+export function useAiStream() {
+  const [output, setOutput] = useState('');
+  const [isStreaming, setIsStreaming] = useState(false);
+
+  async function streamPrompt(prompt: string) {
+    setOutput('');
+    setIsStreaming(true);
+    
+    const response = await fetch('/api/aichat/stream-chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(prompt)
+    });
+
+    const reader = response.body?.getReader();
+    const decoder = new TextDecoder();
+
+    if (!reader) return;
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      
+      const chunk = decoder.decode(value);
+      const lines = chunk.split('\n');
+      for (const line of lines) {
+        if (line.startsWith('data: ')) {
+          const text = line.replace('data: ', '');
+          setOutput(prev => prev + text);
+        }
+      }
+    }
+    setIsStreaming(false);
+  }
+
+  return { output, isStreaming, streamPrompt };
+}</code></pre></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="part-title">Part 6 &mdash; Interactive Quiz &amp; Interview Questions</div>
+
+  <section class="topic" id="quiz" data-nav="GenAI & .NET Interactive Quiz" data-group="6 · Quiz & Q&A" data-level="i">
+    <h2>Test Your Knowledge <span class="badge i">Quiz</span></h2>
+    <div class="quiz" id="genai-quiz"></div>
+  </section>
+
+  <section class="topic" id="interview-qa" data-nav="Senior GenAI Interview Q&A" data-group="6 · Quiz & Q&A" data-level="a">
+    <h2>Senior GenAI &amp; .NET Interview Scenario Questions <span class="badge a">Advanced</span></h2>
+
+    <details class="qa"><summary><b>Q1: What is the difference between Embedding and Completion models?</b></summary>
+      <div class="ans">
+        <p><b>Embedding Models (e.g. <code>text-embedding-3-small</code>):</b> Convert variable-length text into fixed-dimension numerical vectors (e.g., 1536 floats) capturing semantic meaning. Used for similarity search and vector indexing.</p>
+        <p><b>Completion / Chat Models (e.g. <code>gpt-4o</code>, <code>claude-3-7-sonnet</code>):</b> Autoregressive models that take a sequence of tokens (prompt) and predict the next most probable tokens to generate human-readable text or execute function calls.</p>
+      </div>
+    </details>
+
+    <details class="qa"><summary><b>Q2: How does Semantic Kernel handle Function Calling under the hood?</b></summary>
+      <div class="ans">
+        <ol>
+          <li>SK inspects classes decorated with <code>[KernelFunction]</code> and generates a JSON Schema representing the tool name, description, and parameter types.</li>
+          <li>When sending the prompt to Azure OpenAI, SK attaches the JSON Schema in the <code>tools</code> parameter.</li>
+          <li>The LLM decides if a tool should be called. If yes, it returns a <code>tool_calls</code> response containing function name and arguments.</li>
+          <li>When <code>ToolCallBehavior = AutoInvokeKernelFunctions</code> is set, SK intercepts the response, invokes the local C# method via reflection/DI, captures the result, appends it as a <code>ToolChatMessage</code>, and sends it back to the LLM for final natural language synthesis.</li>
+        </ol>
+      </div>
+    </details>
+  </section>
+
+  </main>
+</div>
+
+<script src="assets/guide.js"></script>
+<script src="assets/concepts.js"></script>
+<script>
+(function() {
+  var quizData = [
+    {
+      q: "What is the primary role of Semantic Kernel in a .NET application?",
+      options: [
+        "A database ORM replacing Entity Framework",
+        "An AI orchestration SDK connecting LLMs to enterprise C# plugins, memory, and native tools",
+        "A JavaScript framework for React components",
+        "A replacement for the .NET CLR garbage collector"
+      ],
+      ans: 1,
+      why: "Microsoft Semantic Kernel coordinates prompts, vector memory, native C# plugins, and LLM tool calling in .NET."
+    },
+    {
+      q: "In Retrieval-Augmented Generation (RAG), which mathematical distance metric is most commonly used for cosine similarity of normalized vectors?",
+      options: ["Manhattan Distance", "Cosine Distance", "Hamming Distance", "Levenshtein Distance"],
+      ans: 1,
+      why: "Cosine distance measures the angle between vectors, capturing semantic orientation independent of vector magnitude."
+    },
+    {
+      q: "Which unified .NET abstraction library lets developers switch between Azure OpenAI, Ollama, and Anthropic seamlessly?",
+      options: ["System.Data.SqlClient", "Microsoft.Extensions.AI", "Newtonsoft.Json", "System.Web.Optimization"],
+      ans: 1,
+      why: "Microsoft.Extensions.AI provides standardized IChatClient and IEmbeddingGenerator interfaces across all AI providers."
+    }
+  ];
+
+  var container = document.getElementById('genai-quiz');
+  if (container) {
+    var html = '';
+    quizData.forEach(function(item, idx) {
+      html += '<div class="qitem" data-idx="' + idx + '">';
+      html += '<div class="qtitle"><b>Question ' + (idx + 1) + ':</b> ' + item.q + '</div>';
+      html += '<div class="qoptions">';
+      item.options.forEach(function(opt, optIdx) {
+        html += '<label class="qopt"><input type="radio" name="qg' + idx + '" value="' + optIdx + '"> <span>' + opt + '</span></label>';
+      });
+      html += '</div>';
+      html += '<div class="qfeedback" style="display:none;margin-top:8px;padding:8px 12px;border-radius:6px;font-size:13.5px;"></div>';
+      html += '</div>';
+    });
+    html += '<button id="submit-genai-quiz" type="button" class="btn" style="margin-top:14px;background:var(--accent);color:#fff;padding:8px 18px;border:0;border-radius:6px;cursor:pointer;font-weight:600;">Check Answers</button>';
+    container.innerHTML = html;
+
+    document.getElementById('submit-genai-quiz').addEventListener('click', function() {
+      quizData.forEach(function(item, idx) {
+        var sel = container.querySelector('input[name="qg' + idx + '"]:checked');
+        var fb = container.querySelectorAll('.qfeedback')[idx];
+        fb.style.display = 'block';
+        if (sel && parseInt(sel.value, 10) === item.ans) {
+          fb.style.background = 'rgba(16,185,129,0.15)';
+          fb.style.border = '1px solid #10b981';
+          fb.innerHTML = '<b>Correct!</b> ' + item.why;
+        } else {
+          fb.style.background = 'rgba(239,68,68,0.15)';
+          fb.style.border = '1px solid #ef4444';
+          fb.innerHTML = '<b>Incorrect.</b> Correct answer: <i>' + item.options[item.ans] + '</i>. ' + item.why;
+        }
+      });
+    });
+  }
+})();
+</script>
+</body>
+</html>
